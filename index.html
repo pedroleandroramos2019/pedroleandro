@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia Copilot IA — Dashboards para Planejamento e Controle de Materiais</title>
+  <style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue:     #0f6cbd;
+      --blue-lt:  #cce3f6;
+      --blue-dk:  #0a3d6b;
+      --green:    #107c10;
+      --green-lt: #dff6dd;
+      --orange:   #d83b01;
+      --orange-lt:#fde7d6;
+      --purple:   #5c2d91;
+      --purple-lt:#ede8f5;
+      --yellow:   #ffaa44;
+      --gray-10:  #f8f9fa;
+      --gray-20:  #e9ecef;
+      --gray-50:  #6c757d;
+      --gray-90:  #212529;
+      --radius:   12px;
+      --shadow:   0 4px 20px rgba(0,0,0,.10);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #eef4fb;
+      color: var(--gray-90);
+      line-height: 1.6;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, var(--blue-dk) 0%, var(--blue) 60%, #1e90d6 100%);
+      color: #fff;
+      padding: 72px 24px 56px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 340px; height: 340px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.06);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: -40px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.05);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      opacity: .88;
+      max-width: 640px;
+      margin: 0 auto 32px;
+    }
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    .chip {
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: .85rem;
+    }
+
+    /* ── Nav ── */
+    .nav-bar {
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 0 16px;
+      scrollbar-width: none;
+    }
+    .nav-inner::-webkit-scrollbar { display: none; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 16px;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--gray-50);
+      text-decoration: none;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: color .2s, border-color .2s;
+    }
+    .nav-link:hover { color: var(--blue); border-bottom-color: var(--blue-lt); }
+    .nav-link.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    section { padding: 60px 0; }
+    section:nth-child(even) { background: #fff; }
+
+    /* ── Section headers ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 40px;
+    }
+    .section-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .section-header h2 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--gray-90);
+    }
+    .section-header p {
+      font-size: .95rem;
+      color: var(--gray-50);
+      margin-top: 2px;
+    }
+
+    /* ── Cards ── */
+    .cards { display: grid; gap: 20px; }
+    .cards-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .cards-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-20);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.13); }
+    .card-icon { font-size: 2rem; margin-bottom: 14px; }
+    .card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: .9rem; color: var(--gray-50); }
+
+    /* ── Steps ── */
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 0 20px;
+      position: relative;
+    }
+    .step:not(:last-child) .step-line {
+      position: absolute;
+      left: 27px;
+      top: 56px;
+      bottom: 0;
+      width: 2px;
+      background: var(--gray-20);
+    }
+    .step-num {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .step-body { padding-bottom: 36px; }
+    .step-body h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; line-height: 56px; }
+    .step-body p { font-size: .9rem; color: var(--gray-50); line-height: 1.6; }
+    .step-body .step-content { padding-top: 0; }
+
+    /* ── Tip / Note boxes ── */
+    .tip {
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-top: 20px;
+    }
+    .tip-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .tip p { font-size: .9rem; }
+    .tip.blue  { background: var(--blue-lt); border-left: 4px solid var(--blue); }
+    .tip.green { background: var(--green-lt); border-left: 4px solid var(--green); }
+    .tip.orange{ background: var(--orange-lt); border-left: 4px solid var(--orange); }
+    .tip.purple{ background: var(--purple-lt); border-left: 4px solid var(--purple); }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: .85rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin-top: 12px;
+      position: relative;
+    }
+    .code-block .comment { color: #6c7086; }
+    .code-block .keyword { color: #cba6f7; }
+    .code-block .string  { color: #a6e3a1; }
+    .code-block .tag     { color: #89b4fa; }
+    .code-block .attr    { color: #f9e2af; }
+    .code-lang {
+      position: absolute;
+      top: 10px; right: 14px;
+      font-size: .7rem;
+      color: #6c7086;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    /* ── Prompt cards ── */
+    .prompt-card {
+      background: linear-gradient(135deg, #1e1e2e, #2a2a3e);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      position: relative;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .prompt-card .prompt-label {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: #89b4fa;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .prompt-card p {
+      color: #cdd6f4;
+      font-size: .92rem;
+      line-height: 1.7;
+    }
+    .prompt-card .prompt-highlight { color: #f9e2af; }
+    .prompt-card .prompt-result {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,.1);
+      color: #a6e3a1;
+      font-size: .85rem;
+    }
+
+    /* ── Comparison table ── */
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      font-size: .9rem;
+    }
+    .compare-table thead tr { background: var(--blue); color: #fff; }
+    .compare-table th, .compare-table td {
+      padding: 14px 18px;
+      text-align: left;
+    }
+    .compare-table tbody tr:nth-child(even) { background: var(--gray-10); }
+    .compare-table tbody tr:hover { background: var(--blue-lt); }
+    .compare-table .good  { color: var(--green);  font-weight: 600; }
+    .compare-table .bad   { color: var(--orange); font-weight: 600; }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .badge.blue   { background: var(--blue-lt);   color: var(--blue-dk); }
+    .badge.green  { background: var(--green-lt);  color: var(--green); }
+    .badge.orange { background: var(--orange-lt); color: var(--orange); }
+    .badge.purple { background: var(--purple-lt); color: var(--purple); }
+
+    /* ── Dashboard preview ── */
+    .dashboard-preview {
+      background: #1a1a2e;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,.25);
+    }
+    .db-topbar {
+      background: #16213e;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .db-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .db-body { padding: 24px; }
+    .db-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .db-kpi {
+      background: rgba(255,255,255,.07);
+      border-radius: 10px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+    .db-kpi-label { font-size: .7rem; color: #888; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    .db-kpi-val { font-size: 1.6rem; font-weight: 700; color: #fff; }
+    .db-kpi-delta { font-size: .75rem; margin-top: 4px; }
+    .delta-up   { color: #a6e3a1; }
+    .delta-down { color: #f38ba8; }
+    .db-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .db-chart {
+      background: rgba(255,255,255,.05);
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+    .db-chart-title { font-size: .75rem; color: #aaa; margin-bottom: 12px; text-transform: uppercase; letter-spacing: .05em; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+    .bar {
+      flex: 1;
+      border-radius: 4px 4px 0 0;
+      transition: opacity .2s;
+    }
+    .bar:hover { opacity: .8; }
+    .bar-labels { display: flex; gap: 6px; margin-top: 4px; }
+    .bar-label { flex: 1; text-align: center; font-size: .65rem; color: #666; }
+    .donut-wrap { display: flex; align-items: center; gap: 16px; }
+    .donut { width: 70px; height: 70px; position: relative; }
+    .donut svg { transform: rotate(-90deg); }
+    .donut-legend { flex: 1; }
+    .donut-item { display: flex; align-items: center; gap: 6px; font-size: .72rem; color: #ccc; margin-bottom: 5px; }
+    .donut-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── Checklist ── */
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .checklist li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px 18px;
+      background: var(--gray-10);
+      border-radius: 10px;
+      font-size: .92rem;
+    }
+    .checklist li .ck-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+    /* ── Accordion ── */
+    details { border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; }
+    details[open] summary { border-radius: var(--radius) var(--radius) 0 0; }
+    summary {
+      background: var(--gray-10);
+      padding: 16px 20px;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      list-style: none;
+      border: 1px solid var(--gray-20);
+      border-radius: var(--radius);
+      font-size: .95rem;
+    }
+    summary:hover { background: var(--blue-lt); }
+    summary::after { content: '▸'; transition: transform .2s; }
+    details[open] summary::after { transform: rotate(90deg); }
+    .details-body {
+      padding: 20px;
+      background: #fff;
+      border: 1px solid var(--gray-20);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      font-size: .92rem;
+      color: var(--gray-50);
+      line-height: 1.7;
+    }
+
+    /* ── Flow diagram ── */
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+    }
+    .flow-node {
+      background: #fff;
+      border: 2px solid var(--blue-lt);
+      border-radius: 10px;
+      padding: 14px 20px;
+      text-align: center;
+      min-width: 130px;
+      box-shadow: var(--shadow);
+    }
+    .flow-node .fn-icon { font-size: 1.6rem; }
+    .flow-node .fn-label { font-size: .78rem; font-weight: 700; color: var(--gray-90); margin-top: 6px; }
+    .flow-node .fn-sub { font-size: .7rem; color: var(--gray-50); }
+    .flow-arrow {
+      font-size: 1.5rem;
+      color: var(--blue);
+      padding: 0 6px;
+      flex-shrink: 0;
+    }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--blue-dk);
+      color: rgba(255,255,255,.7);
+      text-align: center;
+      padding: 40px 16px;
+      font-size: .85rem;
+    }
+    footer strong { color: #fff; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .db-charts { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); }
+      .flow { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════════ -->
+<header class="hero">
+  <div class="hero-badge">Guia Prático — PCM</div>
+  <h1>Copilot IA para Dashboards<br>em HTML</h1>
+  <p>Um guia visual e didático para o setor de <strong>Planejamento e Controle de Materiais</strong> — do primeiro prompt ao painel interativo.</p>
+  <div class="hero-chips">
+    <span class="chip">🤖 O que é IA</span>
+    <span class="chip">💬 Prompts</span>
+    <span class="chip">🎯 Agentes</span>
+    <span class="chip">📊 Excel → Dashboard</span>
+    <span class="chip">🖥️ HTML Interativo</span>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAV
+═══════════════════════════════════════════════════════ -->
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <a href="#modulo1" class="nav-link">📖 Módulo 1 — IA</a>
+    <a href="#modulo2" class="nav-link">💬 Módulo 2 — Prompts</a>
+    <a href="#modulo3" class="nav-link">🎯 Módulo 3 — Agentes</a>
+    <a href="#modulo4" class="nav-link">📊 Módulo 4 — Excel</a>
+    <a href="#modulo5" class="nav-link">🖥️ Módulo 5 — Dashboard</a>
+    <a href="#modulo6" class="nav-link">🚀 Módulo 6 — Exemplos</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     MÓDULO 1 — O QUE É IA / COPILOT
+═══════════════════════════════════════════════════════ -->
+<section id="modulo1">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-icon" style="background:var(--blue-lt); color:var(--blue)">🤖</div>
+      <div>
+        <h2>Módulo 1 — Entendendo a Inteligência Artificial</h2>
+        <p>O que é, como funciona e por que o Copilot é a ferramenta certa para o PCM</p>
+      </div>
+    </div>
+
+    <!-- conceito simples -->
+    <div class="cards cards-3" style="margin-bottom:32px">
+      <div class="card" style="border-top:4px solid var(--blue)">
+        <div class="card-icon">🧠</div>
+        <h3>O que é IA?</h3>
+        <p>Um software que aprende padrões a partir de milhões de textos e exemplos, e consegue responder perguntas, escrever código e gerar relatórios como um assistente humano experiente.</p>
+      </div>
+      <div class="card" style="border-top:4px solid var(--green)">
+        <div class="card-icon">🔗</div>
+        <h3>O que é o Copilot?</h3>
+        <p>O assistente de IA da Microsoft integrado ao Microsoft 365 (Teams, Word, Excel, Outlook). Ele usa os modelos GPT-4 para entender e gerar conteúdo contextualizado à sua empresa.</p>
+      </div>
+      <div class="card" style="border-top:4px solid var(--purple)">
+        <div class="card-icon">⚙️</div>
+        <h3>Por que usar no PCM?</h3>
+        <p>Automatiza análises de estoque, gera dashboards HTML a partir de planilhas, cria relatórios de ruptura e produz indicadores de giro de material em segundos.</p>
+      </div>
+    </div>
+
+    <!-- como a ia processa -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:18px">Como a IA processa sua solicitação</h3>
+    <div class="flow" style="gap:0; margin-bottom:32px">
+      <div class="flow-node">
+        <div class="fn-icon">👤</div>
+        <div class="fn-label">Você digita</div>
+        <div class="fn-sub">o prompt</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="fn-icon">🔍</div>
+        <div class="fn-label">IA interpreta</div>
+        <div class="fn-sub">intenção + contexto</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="fn-icon">⚙️</div>
+        <div class="fn-label">Modelo gera</div>
+        <div class="fn-sub">resposta token a token</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="fn-icon">✅</div>
+        <div class="fn-label">Você recebe</div>
+        <div class="fn-sub">código / texto / dados</div>
+      </div>
+    </div>
+
+    <div class="tip blue">
+      <span class="tip-icon">💡</span>
+      <p><strong>Analogia para o dia a dia:</strong> Pense no Copilot como um estagiário extremamente rápido e culto. Ele não sabe o seu negócio automaticamente — você precisa explicar o contexto. Quanto melhor a sua instrução (prompt), melhor a entrega.</p>
+    </div>
+
+    <!-- comparativo -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin:32px 0 16px">Tarefas do PCM: Antes vs. Depois do Copilot</h3>
+    <div style="overflow-x:auto">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Tarefa</th>
+            <th>Antes (manual)</th>
+            <th>Com Copilot IA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Relatório de estoque mensal</td>
+            <td class="bad">3–4 horas</td>
+            <td class="good">~5 minutos</td>
+          </tr>
+          <tr>
+            <td>Dashboard de indicadores HTML</td>
+            <td class="bad">Dia inteiro (dev)</td>
+            <td class="good">15–30 minutos</td>
+          </tr>
+          <tr>
+            <td>Análise de curva ABC</td>
+            <td class="bad">Fórmulas manuais</td>
+            <td class="good">Prompt + código automático</td>
+          </tr>
+          <tr>
+            <td>Previsão de ruptura</td>
+            <td class="bad">Planilha complexa</td>
+            <td class="good">Copilot calcula e formata</td>
+          </tr>
+          <tr>
+            <td>E-mail de alertas de estoque</td>
+            <td class="bad">Digitação manual</td>
+            <td class="good">Gerado em segundos</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     MÓDULO 2 — PROMPTS
+═══════════════════════════════════════════════════════ -->
+<section id="modulo2" style="background:#fff">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fef3c7; color:#d97706">💬</div>
+      <div>
+        <h2>Módulo 2 — A Arte dos Prompts</h2>
+        <p>Como dar instruções claras para obter resultados precisos</p>
+      </div>
+    </div>
+
+    <!-- anatomia do prompt -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:18px">🔬 Anatomia de um Bom Prompt</h3>
+    <div class="cards cards-2" style="margin-bottom:32px">
+      <div class="card" style="border-left:4px solid var(--blue)">
+        <span class="badge blue">1. PAPEL</span>
+        <p style="margin-top:10px">Diga <em>quem</em> a IA deve ser.</p>
+        <div class="code-block" style="margin-top:10px">"Você é um analista de PCM especialista em indicadores de estoque..."</div>
+      </div>
+      <div class="card" style="border-left:4px solid var(--green)">
+        <span class="badge green">2. CONTEXTO</span>
+        <p style="margin-top:10px">Explique a <em>situação atual</em>.</p>
+        <div class="code-block" style="margin-top:10px">"Tenho uma planilha Excel com colunas: Código, Descrição, Estoque Atual, Estoque Mínimo, Consumo Médio Mensal..."</div>
+      </div>
+      <div class="card" style="border-left:4px solid var(--orange)">
+        <span class="badge orange">3. TAREFA</span>
+        <p style="margin-top:10px">Especifique <em>o que quer</em> produzido.</p>
+        <div class="code-block" style="margin-top:10px">"Gere um dashboard HTML com gráficos de barras para estoque crítico, um KPI de itens em ruptura e tabela de curva ABC."</div>
+      </div>
+      <div class="card" style="border-left:4px solid var(--purple)">
+        <span class="badge purple">4. FORMATO</span>
+        <p style="margin-top:10px">Defina o <em>formato da resposta</em>.</p>
+        <div class="code-block" style="margin-top:10px">"Entregue apenas código HTML/CSS/JS em um único arquivo, sem explicações. Use cores azul corporativo #0f6cbd."</div>
+      </div>
+    </div>
+
+    <!-- exemplos de prompts -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:18px">📋 Exemplos de Prompts para o PCM</h3>
+    <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:32px">
+
+      <div class="prompt-card">
+        <div class="prompt-label">🟢 Prompt — Nível Iniciante</div>
+        <p>"Crie um <span class="prompt-highlight">dashboard HTML simples</span> com 3 cartões mostrando: Total de Itens no Estoque = <span class="prompt-highlight">1.240</span>, Itens Críticos = <span class="prompt-highlight">47</span>, Itens em Ruptura = <span class="prompt-highlight">12</span>. Use fundo escuro e números em destaque."</p>
+        <div class="prompt-result">✓ Resultado esperado: Arquivo HTML com 3 KPI cards responsivos, pronto para abrir no navegador.</div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-label">🟡 Prompt — Nível Intermediário</div>
+        <p>"Você é analista de PCM. Com base nos dados abaixo (cole aqui o conteúdo do Excel), <span class="prompt-highlight">gere um arquivo HTML</span> contendo: (1) gráfico de barras com os 10 itens de maior consumo mensal; (2) tabela de itens abaixo do estoque mínimo; (3) indicador de cobertura de estoque em dias. Estilo visual moderno, paleta azul e branco."</p>
+        <div class="prompt-result">✓ Resultado: Dashboard HTML com Chart.js embutido + tabela filtrada + KPIs calculados automaticamente.</div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-label">🔴 Prompt — Nível Avançado</div>
+        <p>"Você é desenvolvedor front-end especialista em BI. Crie um dashboard HTML interativo para controle de materiais com: <span class="prompt-highlight">(1)</span> KPIs dinâmicos calculados via JavaScript a partir de um array JSON embutido; <span class="prompt-highlight">(2)</span> gráfico de pizza para curva ABC (A=20%, B=30%, C=50% dos itens); <span class="prompt-highlight">(3)</span> gráfico de linha com evolução de estoque dos últimos 6 meses; <span class="prompt-highlight">(4)</span> tabela pesquisável com ordenação; <span class="prompt-highlight">(5)</span> botão de exportar para PDF. Use Chart.js CDN, sem frameworks externos. Cores: #0f6cbd, #107c10, #d83b01. Arquivo único, sem dependências locais."</p>
+        <div class="prompt-result">✓ Resultado: Dashboard profissional completo pronto para deploy.</div>
+      </div>
+    </div>
+
+    <!-- erros comuns -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:16px">⚠️ Erros Comuns e Como Corrigir</h3>
+    <div style="overflow-x:auto">
+      <table class="compare-table">
+        <thead>
+          <tr><th>Prompt Ruim ❌</th><th>Problema</th><th>Prompt Melhorado ✅</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>"Faça um dashboard"</td>
+            <td>Vago demais</td>
+            <td>"Faça um dashboard HTML de controle de estoque com KPIs de ruptura"</td>
+          </tr>
+          <tr>
+            <td>"Crie um gráfico bonito"</td>
+            <td>Sem dados</td>
+            <td>"Crie um gráfico de barras com esses dados: Item A=100, Item B=80..."</td>
+          </tr>
+          <tr>
+            <td>"Melhore isso" (sem colar o código)</td>
+            <td>Sem contexto</td>
+            <td>"Melhore este HTML: [cole o código] — adicione responsividade mobile"</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip green" style="margin-top:24px">
+      <span class="tip-icon">🎯</span>
+      <p><strong>Dica PCM:</strong> Sempre cole um trecho dos seus dados reais diretamente no prompt. Quanto mais específico o dado (ex.: nome das colunas do Excel, valores de referência), melhor o resultado gerado pelo Copilot.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     MÓDULO 3 — AGENTES E TREINAMENTO
+═══════════════════════════════════════════════════════ -->
+<section id="modulo3">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-icon" style="background:var(--purple-lt); color:var(--purple)">🎯</div>
+      <div>
+        <h2>Módulo 3 — Agentes e Treinamento da IA</h2>
+        <p>Como criar um assistente especializado no vocabulário do seu setor</p>
+      </div>
+    </div>
+
+    <!-- o que é agente -->
+    <div class="cards cards-2" style="margin-bottom:36px">
+      <div class="card" style="border-top:4px solid var(--purple)">
+        <div class="card-icon">🤖</div>
+        <h3>O que é um Agente de IA?</h3>
+        <p>Um agente é um Copilot configurado com instruções fixas, dados da empresa e um conjunto de ferramentas específicas. Ele "sabe" o vocabulário do PCM sem que você precise explicar toda vez.</p>
+        <br>
+        <p style="font-size:.85rem; color:var(--gray-50)">Exemplo: um Agente PCM configurado para entender termos como <em>ponto de pedido, lote econômico, giro de estoque, FIFO/FEFO</em>.</p>
+      </div>
+      <div class="card" style="border-top:4px solid var(--blue)">
+        <div class="card-icon">🏋️</div>
+        <h3>O que é "Treinar" a IA?</h3>
+        <p>Na prática do dia a dia, "treinar" significa fornecer contexto persistente: documentos da empresa, glossários, exemplos de respostas ideais. Com o Copilot Studio você cria esse contexto.</p>
+        <br>
+        <p style="font-size:.85rem; color:var(--gray-50)">Você não precisa de código — basta carregar PDFs, planilhas e regras de negócio no painel do Copilot Studio.</p>
+      </div>
+    </div>
+
+    <!-- passo a passo criar agente -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:24px">🛠️ Passo a Passo: Criando um Agente PCM no Copilot Studio</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:var(--blue)">1</div>
+        <div class="step-body">
+          <h3>&nbsp;Acesse o Copilot Studio</h3>
+          <div class="step-content">
+            <p>Abra <strong>copilotstudio.microsoft.com</strong> com sua conta corporativa Microsoft 365. Clique em <strong>"Criar"</strong> → <strong>"Novo agente"</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:var(--blue)">2</div>
+        <div class="step-body">
+          <h3>&nbsp;Defina o Nome e Descrição</h3>
+          <div class="step-content">
+            <p>Exemplo: <strong>Nome:</strong> "Assistente PCM" &nbsp;|&nbsp; <strong>Descrição:</strong> "Analista de planejamento e controle de materiais — gera dashboards, relatórios de estoque e indicadores operacionais."</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:var(--blue)">3</div>
+        <div class="step-body">
+          <h3>&nbsp;Escreva as Instruções do Sistema</h3>
+          <div class="step-content">
+            <p>No campo <em>Instruções</em>, cole o texto abaixo e adapte à sua realidade:</p>
+            <div class="code-block">
+              <span class="comment"># Instruções do Agente PCM</span><br>
+              Você é um especialista em Planejamento e Controle de Materiais (PCM).<br>
+              <br>
+              <span class="keyword">Conhecimentos obrigatórios:</span><br>
+              - Curva ABC, ponto de pedido, estoque de segurança<br>
+              - FIFO, FEFO, LIFO (rastreabilidade de lotes)<br>
+              - Giro de estoque, cobertura em dias, índice de ruptura<br>
+              - Geração de dashboards HTML com Chart.js<br>
+              <br>
+              <span class="keyword">Regras:</span><br>
+              - Sempre pergunte quais colunas a planilha possui antes de gerar código.<br>
+              - Entregue código HTML completo em arquivo único quando solicitado.<br>
+              - Use as cores corporativas: <span class="string">#0f6cbd</span> (azul) e <span class="string">#107c10</span> (verde).<br>
+              - Nunca invente dados — use apenas os fornecidos pelo usuário.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:var(--blue)">4</div>
+        <div class="step-body">
+          <h3>&nbsp;Adicione Fontes de Conhecimento</h3>
+          <div class="step-content">
+            <p>Carregue documentos relevantes do PCM:</p>
+            <ul class="checklist" style="margin-top:10px">
+              <li><span class="ck-icon">📄</span>Manual de classificação de materiais da empresa</li>
+              <li><span class="ck-icon">📊</span>Planilha modelo de controle de estoque</li>
+              <li><span class="ck-icon">📋</span>Glossário de termos (ponto de pedido, lote mínimo etc.)</li>
+              <li><span class="ck-icon">🏢</span>Política de estoque mínimo por família de produto</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:var(--blue)">5</div>
+        <div class="step-body">
+          <h3>&nbsp;Teste e Publique</h3>
+          <div class="step-content">
+            <p>Use o painel de testes para fazer perguntas reais do PCM. Ajuste as instruções conforme as respostas. Ao finalizar, publique para o Teams ou SharePoint da equipe.</p>
+            <div class="tip purple" style="margin-top:12px">
+              <span class="tip-icon">🎯</span>
+              <p>Crie 3–5 perguntas de teste baseadas nas dúvidas mais comuns da equipe antes de publicar.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- tipos de agente -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin:36px 0 18px">🗂️ Tipos de Agentes Úteis para o PCM</h3>
+    <div class="cards cards-3">
+      <div class="card">
+        <div class="card-icon">📦</div>
+        <h3>Agente de Estoque</h3>
+        <p>Responde perguntas sobre níveis de estoque, alertas de ruptura e ponto de pedido em linguagem natural.</p>
+        <br><span class="badge green">Baixa complexidade</span>
+      </div>
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <h3>Agente de Dashboards</h3>
+        <p>Recebe dados colados do Excel e gera dashboards HTML prontos para exibir em reuniões ou TVs industriais.</p>
+        <br><span class="badge orange">Média complexidade</span>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔮</div>
+        <h3>Agente de Previsão</h3>
+        <p>Analisa histórico de consumo e sugere quantidades de compra com base em tendências e sazonalidade.</p>
+        <br><span class="badge purple">Alta complexidade</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     MÓDULO 4 — EXCEL PARA DASHBOARD
+═══════════════════════════════════════════════════════ -->
+<section id="modulo4" style="background:#fff">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-icon" style="background:var(--green-lt); color:var(--green)">📊</div>
+      <div>
+        <h2>Módulo 4 — Preparando os Dados do Excel</h2>
+        <p>Como estruturar sua planilha para o Copilot gerar dashboards perfeitos</p>
+      </div>
+    </div>
+
+    <!-- estrutura ideal -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:18px">📋 Estrutura Ideal da Planilha PCM</h3>
+    <div style="overflow-x:auto; margin-bottom:28px">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Código</th><th>Descrição</th><th>Família</th>
+            <th>Est. Atual</th><th>Est. Mín</th><th>Consumo/Mês</th>
+            <th>Cobertura (dias)</th><th>Classe ABC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>MAT-001</td><td>Parafuso M8</td><td>Fixadores</td><td style="color:var(--green);font-weight:600">850</td><td>200</td><td>320</td><td>80</td><td><span class="badge blue">A</span></td></tr>
+          <tr><td>MAT-002</td><td>Rolamento 6203</td><td>Mancais</td><td style="color:var(--orange);font-weight:600">45</td><td>50</td><td>38</td><td>36</td><td><span class="badge green">B</span></td></tr>
+          <tr><td>MAT-003</td><td>Óleo Lubrif. 46</td><td>Lubrificantes</td><td style="color:var(--orange);font-weight:600">8</td><td>30</td><td>25</td><td>10</td><td><span class="badge orange">A</span></td></tr>
+          <tr><td>MAT-004</td><td>Correia V-B52</td><td>Transmissão</td><td style="color:var(--blue);font-weight:600">120</td><td>40</td><td>15</td><td>240</td><td><span class="badge purple">C</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- regras de ouro -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:16px">✅ Regras de Ouro para a Planilha</h3>
+    <ul class="checklist" style="margin-bottom:32px">
+      <li><span class="ck-icon">✅</span><div><strong>1 linha = 1 item.</strong> Nunca mescle células. A IA precisa de dados tabulares limpos.</div></li>
+      <li><span class="ck-icon">✅</span><div><strong>Sem células coloridas como dado.</strong> Use uma coluna "Status" com texto: "Crítico", "Normal", "Ruptura".</div></li>
+      <li><span class="ck-icon">✅</span><div><strong>Datas no formato ISO.</strong> Use AAAA-MM-DD (ex.: 2025-03-15) para evitar confusão regional.</div></li>
+      <li><span class="ck-icon">✅</span><div><strong>Cabeçalhos descritivos e sem acento em inglês.</strong> Facilita o Copilot interpretar: "Consumo_Mensal" em vez de "Cons. Méd./Mês".</div></li>
+      <li><span class="ck-icon">✅</span><div><strong>Remova totalizadores da tabela.</strong> Coloque totais em células separadas, fora da área de dados.</div></li>
+    </ul>
+
+    <!-- fluxo excel para html -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:18px">🔄 Fluxo: Excel → Copilot → Dashboard HTML</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:var(--green)">1</div>
+        <div class="step-body">
+          <h3>&nbsp;Exporte os dados do Excel como CSV ou copie como texto</h3>
+          <div class="step-content">
+            <p>Selecione o intervalo de dados → <strong>Ctrl+C</strong>. Você vai colar direto no prompt do Copilot. Para dados grandes, salve como <em>.csv</em> e cole o conteúdo.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:var(--green)">2</div>
+        <div class="step-body">
+          <h3>&nbsp;Abra o Copilot e descreva o dashboard desejado</h3>
+          <div class="step-content">
+            <p>Use o prompt estruturado (Papel + Contexto + Tarefa + Formato). Cole os dados logo abaixo do prompt.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:var(--green)">3</div>
+        <div class="step-body">
+          <h3>&nbsp;Copie o código HTML gerado</h3>
+          <div class="step-content">
+            <p>O Copilot entregará um bloco de código HTML. Copie tudo (<strong>Ctrl+A</strong> dentro do bloco de código) e salve como <em>dashboard.html</em> no Bloco de Notas ou VS Code.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:var(--green)">4</div>
+        <div class="step-body">
+          <h3>&nbsp;Abra no navegador e refine</h3>
+          <div class="step-content">
+            <p>Clique duas vezes no arquivo <em>dashboard.html</em>. Ele abre direto no Chrome/Edge. Se algo precisar ser ajustado, volte ao Copilot e peça refinamentos específicos.</p>
+            <div class="tip green" style="margin-top:12px">
+              <span class="tip-icon">🔁</span>
+              <p>Iteração é normal! Peça ajustes como: "Adicione um filtro por família de material" ou "Mude a cor do gráfico para vermelho quando abaixo do mínimo".</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:var(--green)">5</div>
+        <div class="step-body">
+          <h3>&nbsp;Distribua via SharePoint ou e-mail</h3>
+          <div class="step-content">
+            <p>Salve o <em>dashboard.html</em> em uma pasta compartilhada do SharePoint. Qualquer usuário com navegador consegue abrir sem instalar nada.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     MÓDULO 5 — CRIANDO O DASHBOARD HTML
+═══════════════════════════════════════════════════════ -->
+<section id="modulo5">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-icon" style="background:#f3e8ff; color:var(--purple)">🖥️</div>
+      <div>
+        <h2>Módulo 5 — Criando Dashboards HTML com Copilot</h2>
+        <p>Prompts prontos e exemplos de código para o PCM</p>
+      </div>
+    </div>
+
+    <!-- preview dashboard -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:16px">👁️ Prévia — Dashboard PCM Gerado pelo Copilot</h3>
+    <div class="dashboard-preview" style="margin-bottom:32px">
+      <div class="db-topbar">
+        <div class="db-dot" style="background:#ff5f57"></div>
+        <div class="db-dot" style="background:#febc2e"></div>
+        <div class="db-dot" style="background:#28c840"></div>
+        <span style="color:#888; font-size:.8rem; margin-left:10px">dashboard_pcm.html</span>
+      </div>
+      <div class="db-body">
+        <div style="color:#888; font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; margin-bottom:14px">PCM — Controle de Materiais · Maio 2025</div>
+        <div class="db-kpis">
+          <div class="db-kpi">
+            <div class="db-kpi-label">Total de Itens</div>
+            <div class="db-kpi-val">1.240</div>
+            <div class="db-kpi-delta delta-up">↑ +3.2% vs mês ant.</div>
+          </div>
+          <div class="db-kpi">
+            <div class="db-kpi-label">Itens Críticos</div>
+            <div class="db-kpi-val" style="color:#f9e2af">47</div>
+            <div class="db-kpi-delta delta-down">↑ +8 vs mês ant.</div>
+          </div>
+          <div class="db-kpi">
+            <div class="db-kpi-label">Em Ruptura</div>
+            <div class="db-kpi-val" style="color:#f38ba8">12</div>
+            <div class="db-kpi-delta delta-down">↑ +4 vs semana</div>
+          </div>
+          <div class="db-kpi">
+            <div class="db-kpi-label">Cobertura Média</div>
+            <div class="db-kpi-val" style="color:#a6e3a1">42d</div>
+            <div class="db-kpi-delta delta-up">↓ -2d vs meta</div>
+          </div>
+        </div>
+        <div class="db-charts">
+          <div class="db-chart">
+            <div class="db-chart-title">Top 6 — Consumo Mensal (unid.)</div>
+            <div class="bar-chart">
+              <div class="bar" style="height:100%;background:#89b4fa" title="Parafuso M8"></div>
+              <div class="bar" style="height:72%;background:#89b4fa" title="Óleo 46"></div>
+              <div class="bar" style="height:58%;background:#f38ba8" title="Rolamento 6203"></div>
+              <div class="bar" style="height:50%;background:#89b4fa" title="Correia B52"></div>
+              <div class="bar" style="height:42%;background:#89b4fa" title="Vedação X"></div>
+              <div class="bar" style="height:30%;background:#89b4fa" title="Filtro HF"></div>
+            </div>
+            <div class="bar-labels">
+              <div class="bar-label">PAR-M8</div>
+              <div class="bar-label">OLE-46</div>
+              <div class="bar-label">ROL-6203</div>
+              <div class="bar-label">COR-B52</div>
+              <div class="bar-label">VED-X</div>
+              <div class="bar-label">FIL-HF</div>
+            </div>
+          </div>
+          <div class="db-chart">
+            <div class="db-chart-title">Curva ABC — Distribuição</div>
+            <div class="donut-wrap">
+              <div class="donut">
+                <svg viewBox="0 0 36 36" width="70" height="70">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#313244" stroke-width="3.8"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#89b4fa" stroke-width="3.8"
+                    stroke-dasharray="20 80" stroke-dashoffset="0"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#a6e3a1" stroke-width="3.8"
+                    stroke-dasharray="30 70" stroke-dashoffset="-20"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f9e2af" stroke-width="3.8"
+                    stroke-dasharray="50 50" stroke-dashoffset="-50"/>
+                </svg>
+              </div>
+              <div class="donut-legend">
+                <div class="donut-item"><div class="donut-dot" style="background:#89b4fa"></div>Classe A — 20% itens / 80% valor</div>
+                <div class="donut-item"><div class="donut-dot" style="background:#a6e3a1"></div>Classe B — 30% itens / 15% valor</div>
+                <div class="donut-item"><div class="donut-dot" style="background:#f9e2af"></div>Classe C — 50% itens / 5% valor</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- prompt para gerar esse dashboard -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:14px">💬 Prompt para Gerar Este Dashboard</h3>
+    <div class="prompt-card" style="margin-bottom:32px">
+      <div class="prompt-label">Prompt Completo — Copie e Cole no Copilot</div>
+      <p>
+        Você é um desenvolvedor front-end especialista em dashboards industriais. Crie um arquivo HTML único (sem dependências externas de arquivos locais) para <span class="prompt-highlight">controle de materiais do PCM</span> com:<br><br>
+        <span class="prompt-highlight">KPIs:</span> Total de Itens = 1240 | Itens Críticos = 47 | Em Ruptura = 12 | Cobertura Média = 42 dias<br><br>
+        <span class="prompt-highlight">Gráfico 1:</span> Barras com Top 6 itens por consumo mensal usando estes dados: Parafuso M8=320, Óleo 46=280, Rolamento 6203=220, Correia B52=190, Vedação X=160, Filtro HF=110<br><br>
+        <span class="prompt-highlight">Gráfico 2:</span> Pizza com Curva ABC: A=20%, B=30%, C=50%<br><br>
+        <span class="prompt-highlight">Estilo:</span> fundo escuro #1a1a2e, azul #0f6cbd, verde #107c10, vermelho #d83b01, fonte Segoe UI. Use Chart.js via CDN. Responsivo. Adicione data e hora automática no cabeçalho.
+      </p>
+      <div class="prompt-result">✓ Cole seus dados reais no lugar dos valores de exemplo para personalizar completamente.</div>
+    </div>
+
+    <!-- estrutura do código -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:14px">🔧 Estrutura do Código HTML Gerado</h3>
+    <div class="code-block">
+      <span class="code-lang">HTML</span>
+      <span class="tag">&lt;!DOCTYPE html&gt;</span><br>
+      <span class="tag">&lt;html&gt;</span><br>
+      &nbsp;&nbsp;<span class="tag">&lt;head&gt;</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">&lt;!-- Chart.js via CDN (não precisa instalar nada) --&gt;</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="string">"https://cdn.jsdelivr.net/npm/chart.js"</span><span class="tag">&gt;&lt;/script&gt;</span><br>
+      &nbsp;&nbsp;<span class="tag">&lt;/head&gt;</span><br>
+      &nbsp;&nbsp;<span class="tag">&lt;body&gt;</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">&lt;!-- KPIs --&gt;</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="string">"kpi-grid"</span><span class="tag">&gt;</span>...cards...<span class="tag">&lt;/div&gt;</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">&lt;!-- Gráficos --&gt;</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="tag">&lt;canvas</span> <span class="attr">id</span>=<span class="string">"barChart"</span><span class="tag">&gt;&lt;/canvas&gt;</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="tag">&lt;canvas</span> <span class="attr">id</span>=<span class="string">"pieChart"</span><span class="tag">&gt;&lt;/canvas&gt;</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">&lt;!-- Dados embutidos em JavaScript --&gt;</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="tag">&lt;script&gt;</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> dados = [<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ codigo: <span class="string">"MAT-001"</span>, item: <span class="string">"Parafuso M8"</span>, consumo: <span class="attr">320</span> },<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ... seus dados do Excel aqui ...</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;];<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="tag">&lt;/script&gt;</span><br>
+      &nbsp;&nbsp;<span class="tag">&lt;/body&gt;</span><br>
+      <span class="tag">&lt;/html&gt;</span>
+    </div>
+
+    <!-- refinamentos -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin:32px 0 16px">🔁 Prompts de Refinamento (use em sequência)</h3>
+    <div style="display:flex; flex-direction:column; gap:12px">
+      <details>
+        <summary>Adicionar filtro por família de material</summary>
+        <div class="details-body">"No dashboard HTML que você gerou, adicione um menu <code>&lt;select&gt;</code> de filtro por família de material. Quando o usuário selecionar uma família, os gráficos e KPIs devem atualizar automaticamente via JavaScript, sem recarregar a página."</div>
+      </details>
+      <details>
+        <summary>Destacar itens em ruptura com cor vermelha</summary>
+        <div class="details-body">"Na tabela de itens, destaque em vermelho (#d83b01) com ícone ⚠️ qualquer linha onde Estoque Atual seja menor que Estoque Mínimo. Adicione um contador no KPI 'Em Ruptura' que calcula esse valor automaticamente do array de dados."</div>
+      </details>
+      <details>
+        <summary>Adicionar botão de impressão / PDF</summary>
+        <div class="details-body">"Adicione um botão 'Exportar PDF' no canto superior direito. Ao clicar, use window.print() com uma folha de estilos @media print que oculte o botão e formate o conteúdo para A4 paisagem."</div>
+      </details>
+      <details>
+        <summary>Gráfico de linha com histórico de estoque</summary>
+        <div class="details-body">"Adicione um gráfico de linha abaixo dos demais mostrando a evolução do estoque total dos últimos 6 meses com estes dados: Jan=1.180, Fev=1.210, Mar=1.195, Abr=1.225, Mai=1.240. Marque com linha tracejada vermelha o nível de estoque mínimo total = 1.100."</div>
+      </details>
+      <details>
+        <summary>Tabela pesquisável e ordenável</summary>
+        <div class="details-body">"Transforme a tabela de itens em uma tabela interativa: (1) campo de busca por código ou descrição; (2) clique no cabeçalho para ordenar a coluna; (3) paginação de 15 itens por página. Tudo em JavaScript puro, sem bibliotecas externas."</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     MÓDULO 6 — EXEMPLOS PRÁTICOS
+═══════════════════════════════════════════════════════ -->
+<section id="modulo6" style="background:#fff">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fef3c7; color:#d97706">🚀</div>
+      <div>
+        <h2>Módulo 6 — Exemplos Práticos para o PCM</h2>
+        <p>Casos de uso reais com prompts prontos para usar amanhã</p>
+      </div>
+    </div>
+
+    <div class="cards cards-2">
+
+      <div class="card" style="border-top:4px solid var(--blue)">
+        <span class="badge blue">Caso 1</span>
+        <div class="card-icon" style="margin-top:12px">📦</div>
+        <h3>Dashboard de Alertas de Estoque</h3>
+        <p style="margin-bottom:12px">Painel diário com semáforo visual para itens críticos, normais e em ruptura.</p>
+        <div class="code-block" style="font-size:.78rem">
+          "Crie dashboard HTML com semáforo de estoque:<br>
+          🔴 Ruptura: estoque = 0<br>
+          🟡 Crítico: estoque &lt; mínimo<br>
+          🟢 Normal: estoque ≥ mínimo<br>
+          Use estes dados: [cole CSV aqui]"
+        </div>
+      </div>
+
+      <div class="card" style="border-top:4px solid var(--green)">
+        <span class="badge green">Caso 2</span>
+        <div class="card-icon" style="margin-top:12px">📈</div>
+        <h3>Relatório de Curva ABC</h3>
+        <p style="margin-bottom:12px">Classificação automática de materiais por valor de consumo acumulado.</p>
+        <div class="code-block" style="font-size:.78rem">
+          "Calcule a Curva ABC com estes dados de consumo mensal:<br>
+          [cole tabela Código, Consumo, Valor Unitário]<br>
+          Gere HTML com tabela classificada (A/B/C) e gráfico de Pareto."
+        </div>
+      </div>
+
+      <div class="card" style="border-top:4px solid var(--orange)">
+        <span class="badge orange">Caso 3</span>
+        <div class="card-icon" style="margin-top:12px">⏱️</div>
+        <h3>Cobertura de Estoque em Dias</h3>
+        <p style="margin-bottom:12px">Indicador de quantos dias cada item dura com base no consumo médio.</p>
+        <div class="code-block" style="font-size:.78rem">
+          "Para cada item, calcule:<br>
+          Cobertura = Estoque Atual / (Consumo Mensal / 30)<br>
+          Gere gráfico de barras: vermelho &lt;15d, amarelo 15-30d, verde &gt;30d.<br>
+          Dados: [cole planilha]"
+        </div>
+      </div>
+
+      <div class="card" style="border-top:4px solid var(--purple)">
+        <span class="badge purple">Caso 4</span>
+        <div class="card-icon" style="margin-top:12px">🔮</div>
+        <h3>Previsão de Ruptura</h3>
+        <p style="margin-bottom:12px">Identifica quais itens vão entrar em ruptura nos próximos 30 dias.</p>
+        <div class="code-block" style="font-size:.78rem">
+          "Com base em Estoque Atual e Consumo Médio Diário,<br>
+          liste os itens que atingirão estoque zero em menos de 30 dias.<br>
+          Ordene por urgência (dias restantes crescente).<br>
+          Dados: [cole planilha]"
+        </div>
+      </div>
+
+      <div class="card" style="border-top:4px solid #d97706">
+        <span class="badge" style="background:#fef3c7; color:#d97706">Caso 5</span>
+        <div class="card-icon" style="margin-top:12px">📧</div>
+        <h3>E-mail de Alertas Automático</h3>
+        <p style="margin-bottom:12px">Gere o texto de e-mail de alerta de estoque para enviar à equipe.</p>
+        <div class="code-block" style="font-size:.78rem">
+          "Com base nesta lista de itens em ruptura:<br>
+          [cole os itens]<br>
+          Escreva um e-mail formal para o gerente de compras<br>
+          solicitando reposição urgente. Tom profissional."
+        </div>
+      </div>
+
+      <div class="card" style="border-top:4px solid #64748b">
+        <span class="badge" style="background:#f1f5f9; color:#475569">Caso 6</span>
+        <div class="card-icon" style="margin-top:12px">📺</div>
+        <h3>Painel para TV Industrial</h3>
+        <p style="margin-bottom:12px">Dashboard full-screen para exibir em monitores do almoxarifado.</p>
+        <div class="code-block" style="font-size:.78rem">
+          "Crie dashboard HTML para exibir em TV 16:9 full-screen.<br>
+          Fonte grande (mínimo 24px), sem scroll.<br>
+          Auto-refresh a cada 60 segundos via JavaScript.<br>
+          KPIs: Ruptura, Críticos, Pedidos Abertos, Cobertura."
+        </div>
+      </div>
+
+    </div>
+
+    <!-- checklist final -->
+    <h3 style="font-size:1.1rem; font-weight:700; margin:40px 0 18px">✅ Checklist — Antes de Apresentar seu Dashboard</h3>
+    <ul class="checklist">
+      <li><span class="ck-icon">✅</span>Os dados do Excel estão atualizados e limpos (sem células mescladas)</li>
+      <li><span class="ck-icon">✅</span>O dashboard abre corretamente no Chrome e no Edge</li>
+      <li><span class="ck-icon">✅</span>Os números dos KPIs batem com a planilha original</li>
+      <li><span class="ck-icon">✅</span>Os gráficos têm título, legenda e unidades de medida</li>
+      <li><span class="ck-icon">✅</span>A data de referência dos dados está visível no painel</li>
+      <li><span class="ck-icon">✅</span>O arquivo HTML foi salvo em pasta compartilhada acessível à equipe</li>
+      <li><span class="ck-icon">✅</span>Testou em tela menor (notebook) para verificar responsividade</li>
+    </ul>
+
+    <div class="tip orange" style="margin-top:28px">
+      <span class="tip-icon">🚨</span>
+      <p><strong>Lembre-se:</strong> O Copilot é um assistente, não um oráculo. Sempre valide os cálculos gerados (cobertura, giro, ABC) contra a sua planilha original antes de apresentar para a gestão.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════════ -->
+<footer>
+  <p><strong>Guia Copilot IA → Dashboards PCM</strong></p>
+  <p style="margin-top:8px">Planejamento e Controle de Materiais · 2025</p>
+  <p style="margin-top:4px; font-size:.78rem; opacity:.6">Desenvolvido com Microsoft Copilot · Arquivo HTML standalone · Sem dependências externas locais</p>
+</footer>
+
+<script>
+  // Highlight nav link based on scroll position
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.4 });
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
