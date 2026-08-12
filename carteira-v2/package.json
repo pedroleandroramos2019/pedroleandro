@@ -1,0 +1,46 @@
+{
+  "name": "carteira-aurora",
+  "productName": "Carteira Aurora",
+  "version": "1.0.0",
+  "description": "Carteira Aurora — reserva, investimentos e fluxo de caixa, 100% local. Nova identidade visual (cartão violeta) da Carteira.",
+  "main": "src/main/main.js",
+  "author": "Pedro",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke",
+    "test:storage": "node tests/storage.test.js",
+    "build": "electron-builder --win",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^43.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "br.com.pedro.carteira.aurora",
+    "productName": "Carteira Aurora",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Carteira Aurora"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9"
+  }
+}

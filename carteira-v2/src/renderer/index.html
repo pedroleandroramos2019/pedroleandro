@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#7C4DFF" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none';" />
+<title>Carteira Aurora · Patrimônio Pessoal</title>
+
+<!-- PWA: mesma instalação/ícone do carteira.html, independente de qual página o navegador abriu primeiro -->
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Carteira Aurora" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png" />
+<link rel="icon" sizes="192x192" href="icons/icon-192.png" />
+<link rel="icon" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="icon" sizes="16x16" href="icons/favicon-16.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F5F3FC; --surface:#FFFFFF;
+    --ink:#181425; --dim:#645E7A; --faint:#8A84A0; --line:#E5E0F5; --line-2:#D6CEF0;
+    --accent:#7C4DFF; --accent-strong:#6837E0; --accent-soft:#EFE9FF; --accent-hero:#B79CFF; --accent-rgb:124,77,255;
+    --font-sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --shadow-pop:0 30px 60px -24px rgba(15,23,42,.28),0 8px 20px -12px rgba(15,23,42,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font-sans);min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:48px 20px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  /* auréola temática suave no topo — recolore junto com o tema escolhido */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;transition:background .4s ease;background:
+    radial-gradient(760px 340px at 50% -140px,rgba(var(--accent-rgb),.20),transparent 68%),
+    radial-gradient(520px 300px at 88% 8%,rgba(var(--accent-rgb),.10),transparent 60%),
+    radial-gradient(520px 320px at 8% 92%,rgba(var(--accent-rgb),.08),transparent 62%)}
+
+  main{position:relative;z-index:1;width:100%;max-width:452px;display:flex;flex-direction:column;align-items:center;
+    animation:rise .5s cubic-bezier(.22,.7,.3,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .glyph{position:relative;width:58px;height:58px;border-radius:17px;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(145deg,var(--accent-hero),var(--accent));
+    box-shadow:0 14px 30px -6px rgba(var(--accent-rgb),.55),inset 0 1px 0 rgba(255,255,255,.35);
+    margin-bottom:20px;transition:background .3s,box-shadow .3s}
+  h1{font-size:28px;font-weight:800;letter-spacing:-.025em;margin:0 0 8px;text-align:center}
+  p.sub{font-size:14px;color:var(--dim);margin:0 0 32px;text-align:center;max-width:40ch;line-height:1.55}
+
+  .panel{position:relative;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:24px;
+    padding:32px 30px;box-shadow:var(--shadow-pop);overflow:hidden}
+  /* faixa de acento no topo do painel */
+  .panel::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-hero));transition:background .3s}
+  @media(max-width:520px){.panel{padding:26px 20px}}
+
+  label.f{display:block;font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:10px;letter-spacing:.01em}
+  #inpNome{width:100%;height:52px;border-radius:14px;border:1.5px solid var(--line-2);background:#fff;
+    padding:0 16px;font-family:var(--font-sans);font-size:15px;color:var(--ink);outline:none;
+    transition:border-color .15s,box-shadow .15s}
+  #inpNome::placeholder{color:var(--faint)}
+  #inpNome:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.15)}
+
+  .temas{margin-top:24px}
+  .swgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin-top:12px}
+  .sw{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;cursor:pointer;
+    font-family:var(--font-sans);padding:6px 2px;border-radius:14px;transition:.15s}
+  .sw:hover{background:rgba(var(--accent-rgb),.06)}
+  .sw .dot{position:relative;width:38px;height:38px;border-radius:50%;
+    box-shadow:0 0 0 1px var(--line-2),0 4px 10px -3px rgba(15,23,42,.25);
+    display:grid;place-items:center;transition:transform .14s,box-shadow .18s}
+  .sw .dot svg{opacity:0;transform:scale(.4);transition:.18s}
+  .sw:hover .dot{transform:scale(1.1)}
+  .sw.on .dot{transform:scale(1.06);box-shadow:0 0 0 2px var(--surface),0 0 0 4px currentColor,0 8px 16px -4px rgba(15,23,42,.3)}
+  .sw.on .dot svg{opacity:1;transform:none}
+  .sw .nm{font-size:11px;font-weight:600;color:var(--dim);transition:color .15s}
+  .sw.on .nm{color:var(--ink);font-weight:700}
+
+  #btnEntrar{margin-top:28px;width:100%;height:54px;border:0;border-radius:15px;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent-hero),var(--accent));color:#fff;
+    font-family:var(--font-sans);font-size:15.5px;font-weight:700;letter-spacing:.01em;
+    box-shadow:0 14px 28px -8px rgba(var(--accent-rgb),.55);transition:transform .12s,box-shadow .18s,background .3s;
+    display:flex;align-items:center;justify-content:center;gap:9px}
+  #btnEntrar svg{transition:transform .18s}
+  #btnEntrar:hover{transform:translateY(-2px);box-shadow:0 18px 34px -8px rgba(var(--accent-rgb),.62)}
+  #btnEntrar:hover svg{transform:translateX(3px)}
+  #btnEntrar:active{transform:translateY(0)}
+
+  footer{margin-top:30px;font-size:11.5px;color:var(--dim);text-align:center;max-width:42ch;line-height:1.6}
+</style>
+</head>
+<body>
+  <main>
+    <div class="glyph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
+    <h1>Carteira Aurora</h1>
+    <p class="sub">Reserva, investimentos e fluxo de caixa num só lugar — tudo salvo apenas no seu navegador.</p>
+
+    <div class="panel">
+      <label class="f" for="inpNome">Pra quem é essa carteira?</label>
+      <input id="inpNome" type="text" placeholder="Seu nome ou apelido" maxlength="40" autocomplete="off" />
+
+      <div class="temas">
+        <label class="f">Escolha um tema de cor</label>
+        <div class="swgrid" id="swgrid"></div>
+      </div>
+
+      <button id="btnEntrar" type="button">
+        Entrar na carteira
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <footer>Um só app, vários temas — a cor é só aparência, seus dados são os mesmos. Nada sai do seu navegador.</footer>
+  </main>
+
+<script>
+"use strict";
+const TEMA_KEY = "carteira_aurora_dono_tema";
+const $ = s => document.querySelector(s);
+
+const TEMAS = [
+  {id:"azul",     cor:"#2563EB", strong:"#1D4ED8", hero:"#7EA8FF", rgb:"37,99,235",  nome:"Azul"},
+  {id:"verde",    cor:"#12A150", strong:"#0E8A44", hero:"#5FE39A", rgb:"18,161,80",  nome:"Verde"},
+  {id:"rosa",     cor:"#D6336C", strong:"#B02359", hero:"#FF8FB3", rgb:"214,51,108", nome:"Rosa"},
+  {id:"roxo",     cor:"#7C4DFF", strong:"#6837E0", hero:"#B79CFF", rgb:"124,77,255", nome:"Roxo"},
+  {id:"laranja",  cor:"#E8590C", strong:"#C74A08", hero:"#FFA36B", rgb:"232,89,12",  nome:"Laranja"},
+  {id:"turquesa", cor:"#0CA6A6", strong:"#0A8A8A", hero:"#5FE0DF", rgb:"12,166,166", nome:"Turquesa"},
+  {id:"grafite",  cor:"#52525B", strong:"#3F3F46", hero:"#A1A1AA", rgb:"82,82,91",   nome:"Grafite"},
+];
+const TEMA_POR_ID = Object.fromEntries(TEMAS.map(t=>[t.id,t]));
+let temaSel = "roxo";
+
+/* recolore a landing inteira (auréola, ícone, botão, foco) conforme o tema escolhido */
+function aplicarTemaLanding(id){
+  const t = TEMA_POR_ID[id] || TEMA_POR_ID.azul, r = document.documentElement.style;
+  r.setProperty("--accent", t.cor);
+  r.setProperty("--accent-strong", t.strong);
+  r.setProperty("--accent-hero", t.hero);
+  r.setProperty("--accent-rgb", t.rgb);
+  const tc = document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute("content", t.cor);
+}
+
+function renderSwatches(){
+  $("#swgrid").innerHTML = TEMAS.map(t=>{
+    const on = t.id===temaSel;
+    return `<button type="button" class="sw${on?' on':''}" data-tema="${t.id}" aria-label="Tema ${t.nome}" aria-pressed="${on}" style="color:${t.cor}">
+      <span class="dot" style="background:${t.cor}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="nm">${t.nome}</span></button>`;
+  }).join("");
+}
+
+function entrar(){
+  const nome = $("#inpNome").value.trim().slice(0,40);
+  try{ localStorage.setItem(TEMA_KEY,temaSel); }catch(e){}
+  // melhor esforço: só no navegador (no app desktop a janela já tem o tamanho escolhido pelo usuário)
+  if(!window.carteiraNative){ try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} }
+  const params = new URLSearchParams();
+  if(nome) params.set("nome", nome);
+  params.set("tema", temaSel);
+  location.href = "carteira.html?" + params.toString();
+}
+
+$("#swgrid").addEventListener("click", e=>{
+  const b = e.target.closest("[data-tema]"); if(!b) return;
+  temaSel = b.dataset.tema; renderSwatches(); aplicarTemaLanding(temaSel);
+});
+$("#btnEntrar").addEventListener("click", entrar);
+$("#inpNome").addEventListener("keydown", e=>{ if(e.key==="Enter") entrar(); });
+
+// PWA: registra o mesmo service worker do carteira.html — só em http(s) (no app Electron, file://, não se aplica)
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
+
+(function init(){
+  // nome nunca é lembrado entre visitas: cada abertura desta tela começa em branco, do zero
+  try{
+    const t = localStorage.getItem(TEMA_KEY); if(t && TEMAS.some(x=>x.id===t)) temaSel = t;
+  }catch(e){}
+  renderSwatches();
+  aplicarTemaLanding(temaSel);
+  $("#inpNome").focus();
+})();
+</script>
+</body>
+</html>

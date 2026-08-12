@@ -1,0 +1,20 @@
+{
+  "name": "Carteira Aurora · Patrimônio Pessoal",
+  "short_name": "Carteira Aurora",
+  "description": "Controle de patrimônio pessoal — reserva, investimentos, renda variável, cripto e fluxo de caixa. 100% local, sem servidor.",
+  "id": "/carteira.html",
+  "start_url": "/carteira.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#7C4DFF",
+  "theme_color": "#7C4DFF",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

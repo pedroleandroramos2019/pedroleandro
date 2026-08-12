@@ -1,0 +1,7 @@
+node_modules/
+dist/
+assets.zip
+_arquivos_antigos/
+*.log
+.claude/
+.netlify/
