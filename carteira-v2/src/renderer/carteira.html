@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#7C4DFF" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.bcb.gov.br https://api.coingecko.com https://brapi.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none';" />
+<title>Carteira Aurora · Patrimônio Pessoal</title>
+
+<!-- PWA: instalável na tela inicial (iOS e Android) -->
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Carteira Aurora" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png" />
+<link rel="icon" sizes="192x192" href="icons/icon-192.png" />
+<link rel="icon" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="icon" sizes="16x16" href="icons/favicon-16.png" />
+<!-- Inter (números/corpo) + Sora (títulos, geométrica bold) — identidade "carteira digital" moderna -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Sora:wght@400..800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/carteira.css" />
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="glyph"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
+      <h1>Carteira Aurora</h1>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="reserva" class="active">Reserva</button>
+      <button data-tab="invest">Investimentos</button>
+      <button data-tab="variavel">Renda variável</button>
+      <button data-tab="mercado">Mercado</button>
+      <button data-tab="fluxo">Fluxo</button>
+      <button data-tab="aprenda">Aprender</button>
+      <button data-tab="simula">Simular</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="store" id="store"><span class="dot"></span><span class="lbl" id="storeLbl">Salvo localmente</span></div>
+    <button class="btn ghost sm" id="fsBtn" title="Tela cheia (F11)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+    <button class="btn ghost sm" id="themeBtn" title="Modo escuro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+    <div class="menu">
+      <button class="btn ghost sm" id="menuBtn" title="Dados"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg> Dados</button>
+      <div class="menu-panel" id="menuPanel">
+        <div class="grp">Arquivo</div>
+        <button data-store="conectar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg> Conectar arquivo JSON <small>salvar auto</small></button>
+        <button data-store="abrir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg> Abrir arquivo existente <small>.json</small></button>
+        <div class="grp">Importar &amp; exportar</div>
+        <button data-store="baixar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> Baixar cópia .json</button>
+        <button data-store="exportar-csv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> Exportar extrato <small>.csv</small></button>
+        <button data-store="importar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/></svg> Importar .json</button>
+        <button data-store="importar-extrato"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M8 13h2"/><path d="M8 17h5"/></svg> Importar extrato do banco <small>OFX/CSV</small></button>
+        <div class="grp">Cotações</div>
+        <button data-store="taxas"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg> Atualizar taxas (BCB) <small id="taxasSub">nunca atualizado</small></button>
+        <div class="grp">Segurança</div>
+        <button data-store="pin"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> PIN de acesso <small id="pinSub">desativado</small></button>
+        <button data-store="cripto"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><circle cx="12" cy="16" r="1"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg> Criptografar dados <small id="criptoSub">desativada</small></button>
+        <div class="sep"></div>
+        <div style="padding:7px 10px 6px">
+          <div style="font-size:11px;font-weight:700;color:var(--label);text-transform:uppercase;letter-spacing:.04em;margin-bottom:9px">Tema de cor</div>
+          <div id="temaSwatches" style="display:flex;gap:9px;flex-wrap:wrap"></div>
+        </div>
+        <div class="sep"></div>
+        <button data-store="reset" class="danger"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Zerar todos os dados</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="view"></main>
+  <footer style="text-align:center;color:var(--faint);font-size:12px;line-height:1.6;padding:26px 20px 0;border-top:1px solid var(--line);margin-top:30px">
+    🔒 App 100% local — seus dados ficam só neste navegador/dispositivo e nada é enviado para servidores.<br>
+    Sem cadastro e sem login. Faça uma cópia de segurança pelo menu <b>Dados → Baixar cópia .json</b>.
+  </footer>
+</div>
+
+<!-- barra de navegação inferior — só aparece em telas pequenas (ver @media(max-width:640px) no CSS); espelha #tabs -->
+<nav class="tabbar" id="tabbar" aria-label="Navegação principal">
+  <button data-tab="reserva" class="active" aria-label="Reserva"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Reserva</span></button>
+  <button data-tab="invest" aria-label="Investimentos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>Investir</span></button>
+  <button data-tab="variavel" aria-label="Renda variável"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Variável</span></button>
+  <button data-tab="mercado" aria-label="Mercado"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>Mercado</span></button>
+  <button data-tab="fluxo" aria-label="Fluxo de caixa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Fluxo</span></button>
+  <button data-tab="aprenda" aria-label="Aprender"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Aprender</span></button>
+  <button data-tab="simula" aria-label="Simular"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Simular</span></button>
+</nav>
+
+<input type="file" id="fileImport" accept="application/json,.json" style="display:none" />
+<input type="file" id="extratoImport" accept=".ofx,.csv,.txt,text/csv" style="display:none" />
+<div class="toast" id="toast"></div>
+<div id="lockScreen" style="display:none;position:fixed;inset:0;z-index:200;background:var(--dark);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center"></div>
+<div id="welcomeScreen" style="display:none;position:fixed;inset:0;z-index:210;background:var(--dark);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;overflow:auto"></div>
+<div id="importModal" style="display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:20px"></div>
+<div id="dialogModal" style="display:none;position:fixed;inset:0;z-index:220;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:20px"></div>
+
+<script src="js/10-config.js"></script>
+<script src="js/20-utils.js"></script>
+<script src="js/30-state.js"></script>
+<script src="js/40-persist.js"></script>
+<script src="js/50-ui.js"></script>
+<script src="js/60-app.js"></script>
+</body>
+</html>
