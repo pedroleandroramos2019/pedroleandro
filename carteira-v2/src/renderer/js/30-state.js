@@ -13,11 +13,11 @@ function defaultState(){
     orcamentos:{},     // {categoria: limiteMensal}
     recorrentes:[],    // [{id,tipo,valor,categoria,descricao,dia}] — modelos de lançamento recorrente
     categorias:[       // totalmente editável pelo usuário; "Outros" é o fallback e não pode ser removido/renomeado
-      {nome:"Faculdade",cor:ESCALA_CINZA[0],essencial:true},
-      {nome:"Alimentação",cor:ESCALA_CINZA[1],essencial:true},
-      {nome:"Transporte",cor:ESCALA_CINZA[2],essencial:true},
-      {nome:"Saúde",cor:ESCALA_CINZA[3],essencial:true},
-      {nome:"Assinaturas",cor:ESCALA_CINZA[4],essencial:false},
+      {nome:"Faculdade",cor:PALETA_AURORA[0],essencial:true},
+      {nome:"Alimentação",cor:PALETA_AURORA[1],essencial:true},
+      {nome:"Transporte",cor:PALETA_AURORA[2],essencial:true},
+      {nome:"Saúde",cor:PALETA_AURORA[3],essencial:true},
+      {nome:"Assinaturas",cor:PALETA_AURORA[4],essencial:false},
       {nome:"Outros",cor:"#8a90a0",essencial:false},
     ],
     regras:[],         // [{contem, categoria}] — categorização automática de extratos importados (motor de regras)

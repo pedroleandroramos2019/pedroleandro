@@ -75,7 +75,7 @@ async function writeFile(){
 function flushFile(){ if(fileHandle&&saveTimer){ clearTimeout(saveTimer); saveTimer=null; writeFile(); } }
 
 /* ---------- lembrar o arquivo conectado entre sessões (IndexedDB guarda o FileSystemFileHandle) ---------- */
-const FS_DB="carteira_fsdb", FS_STORE="handles", FS_KEY="arquivo", BK_STORE="backup", BK_KEY="last";
+const FS_DB="carteira_aurora_fsdb", FS_STORE="handles", FS_KEY="arquivo", BK_STORE="backup", BK_KEY="last";
 function idbOpen(){
   return new Promise((resolve,reject)=>{
     if(!window.indexedDB){ reject(new Error("sem indexedDB")); return; }
@@ -413,7 +413,7 @@ document.addEventListener("keydown",e=>{
   }
 });
 /* ---------- lembrete de backup ---------- */
-const BACKUP_KEY="carteira_lastbackup";
+const BACKUP_KEY="carteira_aurora_lastbackup";
 const BACKUP_DIAS_AVISO=14;
 function marcarBackup(){ try{ localStorage.setItem(BACKUP_KEY, iso(today())); }catch(e){} }
 function diasDesdeBackup(){
@@ -447,7 +447,7 @@ function importFile(file){
    Proteção leve contra "olhares" no dispositivo — NÃO é criptografia real dos dados (que continuam
    em texto puro no localStorage). O hash SHA-256 fica separado do estado financeiro e sobrevive a um
    "Zerar todos os dados". Desbloqueio vale só para a aba atual (sessionStorage), pedindo de novo em nova aba/sessão. */
-const PIN_KEY="carteira_pin_hash", PIN_SALT_KEY="carteira_pin_salt", UNLOCK_KEY="carteira_unlocked";
+const PIN_KEY="carteira_aurora_pin_hash", PIN_SALT_KEY="carteira_aurora_pin_salt", UNLOCK_KEY="carteira_aurora_unlocked";
 async function sha256Hex(str){
   const buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");

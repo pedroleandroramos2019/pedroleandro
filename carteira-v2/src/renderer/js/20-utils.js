@@ -1,7 +1,7 @@
 /* Utilitários e cálculo: temas, ícones, datas/moeda, matemática de juros e progresso por área. */
 "use strict";
 /* ---------- metas de investimento (áreas): idem, totalmente editáveis ---------- */
-const AREA_PALETA=ESCALA_CINZA;
+const AREA_PALETA=PALETA_AURORA;
 function proxCorArea(existentes){ const usadas=new Set(existentes); return AREA_PALETA.find(c=>!usadas.has(c))||AREA_PALETA[existentes.length%AREA_PALETA.length]; }
 
 /* ---------- temas de cor (aplicados em runtime; a paleta base do app é neutra + 1 acento) ----------

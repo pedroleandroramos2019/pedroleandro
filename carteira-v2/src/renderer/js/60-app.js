@@ -78,9 +78,13 @@ if(!NATIVO && "serviceWorker" in navigator && location.protocol.startsWith("http
           if(novo.state==="installed" && navigator.serviceWorker.controller) avisarAtualizacaoDisponivel(novo);
         });
       });
+      /* Só recarrega quando um SW NOVO substitui um antigo (o usuário clicou "Atualizar").
+         Na 1ª visita não há controller e o clients.claim() do activate dispara controllerchange
+         sozinho — recarregar ali fazia a página piscar/reiniciar sem motivo logo na abertura. */
+      const tinhaControllerAntes = !!navigator.serviceWorker.controller;
       let recarregando=false;
       navigator.serviceWorker.addEventListener("controllerchange", ()=>{
-        if(recarregando) return;
+        if(!tinhaControllerAntes || recarregando) return;
         recarregando=true;
         location.reload();
       });

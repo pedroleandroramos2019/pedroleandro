@@ -485,7 +485,10 @@
   .minis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
   @media(max-width:640px){.minis{grid-template-columns:repeat(2,1fr)}}
   .minis .mi{display:flex;flex-direction:column;align-items:center;gap:6px}
-  .minis .mi span{font-size:12.5px;font-weight:600;color:var(--ink)}
+  /* ">" é obrigatório: como descendente (.minis .mi span) esta regra vazava para o rótulo dentro do
+     anel (.ring .rc span, 9px) — mesma especificidade e declarada depois, então vencia e o texto
+     "da meta" saía em 12,5px, largo demais para o anel de 64px e cortado nas bordas. */
+  .minis .mi > span{font-size:12.5px;font-weight:600;color:var(--ink)}
 
   .empty{color:var(--dim);font-size:13.5px;text-align:center;padding:30px 12px;
     display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -595,8 +598,10 @@
     .store .lbl{display:none}
     .acoes{gap:18px}
     /* barra de navegação inferior — alvo de toque ≥44px, respeita a área segura do home indicator (item 11) */
+    /* fundo derivado de --bg (mesma fórmula do header.top): antes era rgba(250,250,250,.92) fixo,
+       o que deixava a barra inferior branca no modo escuro */
     .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;
-      background:rgba(250,250,250,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+      background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
       border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px))}
     .tabbar button{flex:1 1 0;min-width:0;appearance:none;border:0;background:transparent;cursor:pointer;
       display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -739,7 +744,7 @@ async function fetchJSON(url, {timeout=8000, tentativas=2}={}){
 
 /* ---------- taxas ao vivo (Banco Central — API SGS, dados públicos) ----------
    Só ajusta a SUGESTÃO para novos ativos; taxas de ativos já cadastrados nunca mudam sozinhas. */
-const TAXAS_CACHE_KEY="carteira_taxas_bcb";
+const TAXAS_CACHE_KEY="carteira_aurora_taxas_bcb";
 let taxasBCB={ts:null, selic:null, cdi:null, ipca12:null, erro:false};
 function aplicarTaxas(t){
   if(t.selic!=null){
@@ -846,7 +851,7 @@ async function atualizarCotacoesRisco(manual){
    Ações/FIIs: lista curada de tickers líquidos da B3 via brapi.dev — mesmo motivo da lista de cripto
    do cadastro (a B3 tem milhares de tickers, não dá pra enumerar); aqui é só vitrine, sem afetar o
    portfólio do usuário nem as próprias posições dele. */
-const MERCADO_CACHE_KEY="carteira_mercado_cache";
+const MERCADO_CACHE_KEY="carteira_aurora_mercado_cache";
 const MERCADO_TICKERS=["PETR4","VALE3","ITUB4","BBDC4","ABEV3","WEGE3","B3SA3","BOVA11","MGLU3","HGLG11"];
 let mercado={ts:null, cripto:[], acoes:[], erro:false, carregando:false};
 function carregarMercadoCache(){
@@ -912,11 +917,16 @@ function criptoCalc(){ return agregarMercado(state.criptos); }
 function riscoCalc(){ return agregarMercado(state.riscos); }
 const SIGLA = {"Tesouro Selic":"TS","Tesouro IPCA+":"IP+","CDB":"CDB","LCI/LCA":"LCI","Poupança":"POU","Fundos DI/RF":"FDI"};
 /* paleta monocromática — cada "cor" é um tom de cinza/preto (nada de arco-íris), na linha do redesign minimalista */
-const ESCALA_CINZA=["#3A3A40","#57575F","#74747C","#919198","#AEAEB4","#242429","#63636B","#A3A3AB"];
-const TIPO_COR={"Tesouro Selic":ESCALA_CINZA[0],"Tesouro IPCA+":ESCALA_CINZA[1],"CDB":ESCALA_CINZA[2],"LCI/LCA":ESCALA_CINZA[3],"Poupança":ESCALA_CINZA[4],"Fundos DI/RF":ESCALA_CINZA[5]};
+/* Paleta categórica do Aurora (objetivos, tipos de ativo, categorias de gasto).
+   A versão anterior era uma escala de cinza: no tema escuro os tons baixos (#242429) sumiam
+   contra a superfície (#1B1530). Estas cores são de luminância média e saturadas, então mantêm
+   contraste tanto sobre branco quanto sobre o grafite-violeta do modo escuro.
+   A 1ª é o acento da marca — o gráfico "abre" na cor da identidade. */
+const PALETA_AURORA=["#7C4DFF","#00B8D9","#F5A524","#12A150","#F31260","#B15CFF","#0072F5","#C4841D"];
+const TIPO_COR={"Tesouro Selic":PALETA_AURORA[0],"Tesouro IPCA+":PALETA_AURORA[1],"CDB":PALETA_AURORA[2],"LCI/LCA":PALETA_AURORA[3],"Poupança":PALETA_AURORA[4],"Fundos DI/RF":PALETA_AURORA[5]};
 /* ---------- categorias de despesa: totalmente editáveis pelo usuário (nome/cor/essencial) ----------
    "Outros" é a categoria de fallback e não pode ser renomeada nem removida. */
-const CAT_PALETA=ESCALA_CINZA;
+const CAT_PALETA=PALETA_AURORA;
 function catNomes(){ return state.categorias.map(c=>c.nome); }
 function catCor(nome){ const c=state.categorias.find(c=>c.nome===nome); return c?c.cor:"#8a90a0"; }
 function catEssencial(nome){ const c=state.categorias.find(c=>c.nome===nome); return c?!!c.essencial:false; }
@@ -928,7 +938,7 @@ function proxCor(existentes){ const usadas=new Set(existentes); return CAT_PALET
 /* Utilitários e cálculo: temas, ícones, datas/moeda, matemática de juros e progresso por área. */
 "use strict";
 /* ---------- metas de investimento (áreas): idem, totalmente editáveis ---------- */
-const AREA_PALETA=ESCALA_CINZA;
+const AREA_PALETA=PALETA_AURORA;
 function proxCorArea(existentes){ const usadas=new Set(existentes); return AREA_PALETA.find(c=>!usadas.has(c))||AREA_PALETA[existentes.length%AREA_PALETA.length]; }
 
 /* ---------- temas de cor (aplicados em runtime; a paleta base do app é neutra + 1 acento) ----------
@@ -1151,11 +1161,11 @@ function defaultState(){
     orcamentos:{},     // {categoria: limiteMensal}
     recorrentes:[],    // [{id,tipo,valor,categoria,descricao,dia}] — modelos de lançamento recorrente
     categorias:[       // totalmente editável pelo usuário; "Outros" é o fallback e não pode ser removido/renomeado
-      {nome:"Faculdade",cor:ESCALA_CINZA[0],essencial:true},
-      {nome:"Alimentação",cor:ESCALA_CINZA[1],essencial:true},
-      {nome:"Transporte",cor:ESCALA_CINZA[2],essencial:true},
-      {nome:"Saúde",cor:ESCALA_CINZA[3],essencial:true},
-      {nome:"Assinaturas",cor:ESCALA_CINZA[4],essencial:false},
+      {nome:"Faculdade",cor:PALETA_AURORA[0],essencial:true},
+      {nome:"Alimentação",cor:PALETA_AURORA[1],essencial:true},
+      {nome:"Transporte",cor:PALETA_AURORA[2],essencial:true},
+      {nome:"Saúde",cor:PALETA_AURORA[3],essencial:true},
+      {nome:"Assinaturas",cor:PALETA_AURORA[4],essencial:false},
       {nome:"Outros",cor:"#8a90a0",essencial:false},
     ],
     regras:[],         // [{contem, categoria}] — categorização automática de extratos importados (motor de regras)
@@ -1363,7 +1373,7 @@ async function writeFile(){
 function flushFile(){ if(fileHandle&&saveTimer){ clearTimeout(saveTimer); saveTimer=null; writeFile(); } }
 
 /* ---------- lembrar o arquivo conectado entre sessões (IndexedDB guarda o FileSystemFileHandle) ---------- */
-const FS_DB="carteira_fsdb", FS_STORE="handles", FS_KEY="arquivo", BK_STORE="backup", BK_KEY="last";
+const FS_DB="carteira_aurora_fsdb", FS_STORE="handles", FS_KEY="arquivo", BK_STORE="backup", BK_KEY="last";
 function idbOpen(){
   return new Promise((resolve,reject)=>{
     if(!window.indexedDB){ reject(new Error("sem indexedDB")); return; }
@@ -1701,7 +1711,7 @@ document.addEventListener("keydown",e=>{
   }
 });
 /* ---------- lembrete de backup ---------- */
-const BACKUP_KEY="carteira_lastbackup";
+const BACKUP_KEY="carteira_aurora_lastbackup";
 const BACKUP_DIAS_AVISO=14;
 function marcarBackup(){ try{ localStorage.setItem(BACKUP_KEY, iso(today())); }catch(e){} }
 function diasDesdeBackup(){
@@ -1735,7 +1745,7 @@ function importFile(file){
    Proteção leve contra "olhares" no dispositivo — NÃO é criptografia real dos dados (que continuam
    em texto puro no localStorage). O hash SHA-256 fica separado do estado financeiro e sobrevive a um
    "Zerar todos os dados". Desbloqueio vale só para a aba atual (sessionStorage), pedindo de novo em nova aba/sessão. */
-const PIN_KEY="carteira_pin_hash", PIN_SALT_KEY="carteira_pin_salt", UNLOCK_KEY="carteira_unlocked";
+const PIN_KEY="carteira_aurora_pin_hash", PIN_SALT_KEY="carteira_aurora_pin_salt", UNLOCK_KEY="carteira_aurora_unlocked";
 async function sha256Hex(str){
   const buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
@@ -2092,13 +2102,13 @@ function ring(pct,color,size=88,mini=false,id=null){
   const c=done?"var(--green)":color;
   const ang=(-90+p/100*360)*Math.PI/180;
   const tipX=(44+38*Math.cos(ang)).toFixed(2), tipY=(44+38*Math.sin(ang)).toFixed(2);
-  const tip= (p>1.5&&!done)? `<circle cx="${tipX}" cy="${tipY}" r="4.4" fill="${c}" stroke="#fff" stroke-width="2"/>` : '';
+  const tip= (p>1.5&&!done)? `<circle cx="${tipX}" cy="${tipY}" r="4.4" fill="${c}" stroke="var(--surface)" stroke-width="2"/>` : '';
   let celebra=false;
   if(id){ if(done){ celebra=!_metaCelebrada.has(id); _metaCelebrada.add(id); } else _metaCelebrada.delete(id); }
   const check=`<svg class="check${celebra?' pop':''}" viewBox="0 0 24 24" width="${mini?14:20}" height="${mini?14:20}" fill="none" stroke="var(--accent-strong)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>`;
   return `<div class="ring ${mini?'mini':''}" style="width:${size}px;height:${size}px">
     <svg viewBox="0 0 88 88">
-      <circle cx="44" cy="44" r="38" fill="none" stroke="#EEF1F5" stroke-width="8"/>
+      <circle cx="44" cy="44" r="38" fill="none" stroke="var(--well)" stroke-width="8"/>
       <circle class="prog" cx="44" cy="44" r="38" fill="none" stroke="${c}" stroke-width="8"
         stroke-linecap="round" pathLength="100" stroke-dasharray="100"
         stroke-dashoffset="${(100-p).toFixed(2)}" transform="rotate(-90 44 44)"/>
@@ -2167,8 +2177,10 @@ function donutChart(segments, centerSub){
   let off=0; const defs=[], arcs=[];
   segs.forEach((s,i)=>{
     const gid=u+"g"+i;
+    /* clareia contra a SUPERFÍCIE do tema, não contra branco fixo: no modo escuro misturar com #fff
+       lavava o segmento e o gráfico saía esbranquiçado, fora da identidade */
     defs.push(`<linearGradient id="${gid}" x1="0" y1="0" x2="0.35" y2="1">
-      <stop offset="0" style="stop-color:color-mix(in srgb, ${s.color} 66%, #fff)"/>
+      <stop offset="0" style="stop-color:color-mix(in srgb, ${s.color} 72%, var(--surface))"/>
       <stop offset="1" style="stop-color:${s.color}"/></linearGradient>`);
     const full=s.val/total*C, len=Math.max(2, full-gap);
     arcs.push(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="url(#${gid})" stroke-width="${SW}"
@@ -2179,9 +2191,9 @@ function donutChart(segments, centerSub){
   const legend=segs.map(s=>{
     const pct=s.val/total*100;
     return `<div class="li">
-      <span class="ini" style="background:color-mix(in srgb,${s.color} 15%,#fff);color:color-mix(in srgb,${s.color} 76%,#000)">${esc(s.label.slice(0,2).toUpperCase())}</span>
+      <span class="ini" style="background:color-mix(in srgb,${s.color} 18%,var(--surface));color:color-mix(in srgb,${s.color} 80%,var(--ink))">${esc(s.label.slice(0,2).toUpperCase())}</span>
       <div class="li-mid"><span class="nm">${esc(s.label)}</span>
-        <span class="li-bar"><i style="width:${Math.max(3,pct).toFixed(1)}%;background:linear-gradient(90deg,color-mix(in srgb,${s.color} 55%,#fff),${s.color})"></i></span></div>
+        <span class="li-bar"><i style="width:${Math.max(3,pct).toFixed(1)}%;background:linear-gradient(90deg,color-mix(in srgb,${s.color} 62%,var(--surface)),${s.color})"></i></span></div>
       <span class="vv"><b class="pv num">${brl(s.val)}</b><span>${pct.toFixed(0)}%</span></span>
     </div>`;
   }).join("");
@@ -2190,7 +2202,7 @@ function donutChart(segments, centerSub){
       <defs>${defs.join("")}
         <filter id="${u}sh" x="-40%" y="-40%" width="180%" height="180%">
           <feDropShadow dx="0" dy="2.5" stdDeviation="3.5" flood-color="rgba(16,24,40,.18)"/></filter></defs>
-      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#EDF0F4" stroke-width="${SW}"/>
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--well)" stroke-width="${SW}"/>
       <g filter="url(#${u}sh)">${arcs.join("")}</g></svg>
       <div class="center">${total>0
         ? `<b class="pv num" style="font-size:${Math.max(13,Math.min(22,150/brl0(total).length)).toFixed(1)}px">${brl0(total)}</b><span>${esc(centerSub)}</span>${segs.length>1?`<span class="cnt2">${segs.length} categorias</span>`:``}`
@@ -2217,14 +2229,14 @@ function reservaAreaChart(c){
   const dots=pts.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.6" fill="var(--accent)"/>`).join("");
   const lastR=pts[pts.length-1];
   const halo=`<circle cx="${X(lastR.t).toFixed(1)}" cy="${Y(lastR.v).toFixed(1)}" r="4" fill="none" stroke="rgba(var(--accent-rgb),.5)" stroke-width="1.4"/>
-    <circle cx="${X(lastR.t).toFixed(1)}" cy="${Y(lastR.v).toFixed(1)}" r="4" fill="var(--accent)" stroke="#fff" stroke-width="2"/>`;
+    <circle cx="${X(lastR.t).toFixed(1)}" cy="${Y(lastR.v).toFixed(1)}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`;
   const projLine= proj? `<path d="M${X(nowT).toFixed(1)},${Y(cur).toFixed(1)} L${X(proj.t).toFixed(1)},${Y(proj.v).toFixed(1)}"
       stroke="var(--faint)" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>
-      <circle cx="${X(proj.t).toFixed(1)}" cy="${Y(proj.v).toFixed(1)}" r="3.2" fill="#fff" stroke="var(--faint)" stroke-width="1.5"/>`:'';
+      <circle cx="${X(proj.t).toFixed(1)}" cy="${Y(proj.v).toFixed(1)}" r="3.2" fill="var(--surface)" stroke="var(--faint)" stroke-width="1.5"/>`:'';
   const gy=Y(meta);
   const gridV= meta>0? [0,meta/2,meta] : [0];
   const grid=gridV.map(v=>`<line x1="${L}" y1="${Y(v).toFixed(1)}" x2="${W-Rp}" y2="${Y(v).toFixed(1)}"
-      stroke="#F2F4F7" stroke-width="1"/><text x="${L-7}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end"
+      stroke="var(--line)" stroke-width="1"/><text x="${L-7}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end"
       font-size="11" font-weight="600" fill="var(--faint)">${brlK(v)}</text>`).join("");
   const goalPill= meta>0? `<rect x="${W-Rp-118}" y="${(gy-22).toFixed(1)}" width="118" height="17" rx="8.5" fill="var(--accent-soft)"/>
       <text x="${W-Rp-59}" y="${(gy-10).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700"
@@ -2280,22 +2292,22 @@ function patrimonioAreaChart(){
   const dots=pts.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.6" fill="var(--dark-2)"/>`).join("");
   const last=pts[pts.length-1];
   const halo=`<circle cx="${X(last.t).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="4" fill="none" stroke="rgba(24,24,27,.4)" stroke-width="1.4"/>
-    <circle cx="${X(last.t).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="4" fill="var(--dark-2)" stroke="#fff" stroke-width="2"/>`;
+    <circle cx="${X(last.t).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="4" fill="var(--dark-2)" stroke="var(--surface)" stroke-width="2"/>`;
   let projLine="", projDots="";
   if(projPts.length){
     const chain=[last,...projPts];
     projLine=`<path d="${chain.map((p,i)=>`${i?'L':'M'}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ")}"
       stroke="var(--faint)" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>`;
-    projDots=projPts.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.2" fill="#fff" stroke="var(--faint)" stroke-width="1.5"/>`).join("");
+    projDots=projPts.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.2" fill="var(--surface)" stroke="var(--faint)" stroke-width="1.5"/>`).join("");
   }
   const gridV=[vMin,(vMin+vMax)/2,vMax];
   const grid=gridV.map(v=>`<line x1="${L}" y1="${Y(v).toFixed(1)}" x2="${W-Rp}" y2="${Y(v).toFixed(1)}"
-      stroke="#F2F4F7" stroke-width="1"/><text x="${L-7}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end"
+      stroke="var(--line)" stroke-width="1"/><text x="${L-7}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end"
       font-size="11" font-weight="600" fill="var(--faint)">${brlK(v)}</text>`).join("");
   return `<div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
     <defs><linearGradient id="gpat" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#18181B" stop-opacity=".14"/>
-      <stop offset="1" stop-color="#18181B" stop-opacity="0"/></linearGradient></defs>
+      <stop offset="0" stop-color="var(--ink)" stop-opacity=".14"/>
+      <stop offset="1" stop-color="var(--ink)" stop-opacity="0"/></linearGradient></defs>
     ${grid}
     <path d="${area}" fill="url(#gpat)"/>
     <path d="${line}" fill="none" stroke="var(--dark-2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
@@ -2520,7 +2532,7 @@ function posRow(a,p){
   const x=p.x;
   const taxaAlerta=p.taxa>TAXA_ALERTA_LIMIAR?' alerta" title="Taxa acima de 40% a.a. — confira':'';
   return `<div class="pos-row">
-    <span class="avatar" style="background:color-mix(in srgb,${a.cor} 13%,#fff);color:color-mix(in srgb,${a.cor} 72%,#000)">${SIGLA[x.tipo]||esc(String(x.tipo).slice(0,3).toUpperCase())}</span>
+    <span class="avatar" style="background:color-mix(in srgb,${a.cor} 13%,var(--surface));color:color-mix(in srgb,${a.cor} 72%,var(--ink))">${SIGLA[x.tipo]||esc(String(x.tipo).slice(0,3).toUpperCase())}</span>
     <div>
       <div class="nome">${esc(x.tipo)} ·
         <input class="inline-edit" ${ieAttrs('avn','ativo-nome',x.id,a.id)} value="${esc(x.nome||'')}" placeholder="apelido opcional" style="font-weight:500;color:var(--dim);width:120px;font-size:13px">
@@ -2720,8 +2732,8 @@ function viewVariavel(){
 function mercadoRow(item, tipo){
   const sigla=esc((item.simbolo||item.ticker||"").slice(0,4));
   const cor = tipo==="cripto"
-    ? {bg:"color-mix(in srgb,var(--warn) 15%,#fff)", fg:"color-mix(in srgb,var(--warn) 70%,#000)"}
-    : {bg:"color-mix(in srgb,var(--accent) 13%,#fff)", fg:"color-mix(in srgb,var(--accent-strong) 85%,#000)"};
+    ? {bg:"color-mix(in srgb,var(--warn) 15%,var(--surface))", fg:"color-mix(in srgb,var(--warn) 70%,var(--ink))"}
+    : {bg:"color-mix(in srgb,var(--accent) 13%,var(--surface))", fg:"color-mix(in srgb,var(--accent-strong) 85%,var(--ink))"};
   const up=item.var24h>=0;
   return `<div class="pos-row">
     <span class="avatar" style="background:${cor.bg};color:${cor.fg}">${sigla}</span>
@@ -2795,7 +2807,7 @@ const fmtQtd = n => (isFinite(n)?n:0).toLocaleString("pt-BR",{minimumFractionDig
 function cryptoRow(p,carregando){
   const x=p.x, moeda=CRIPTO_POR_SIMBOLO[x.simbolo]||{s:x.simbolo,n:x.simbolo};
   return `<div class="pos-row">
-    <span class="avatar" style="background:color-mix(in srgb,var(--warn) 15%,#fff);color:color-mix(in srgb,var(--warn) 70%,#000)">${esc(x.simbolo.slice(0,4))}</span>
+    <span class="avatar" style="background:color-mix(in srgb,var(--warn) 15%,var(--surface));color:color-mix(in srgb,var(--warn) 70%,var(--ink))">${esc(x.simbolo.slice(0,4))}</span>
     <div>
       <div class="nome">${esc(moeda.n)} <span class="muted" style="font-weight:500">${esc(x.simbolo)}</span></div>
       <div class="detalhe">
@@ -2847,7 +2859,7 @@ function viewCripto(){
     </div>
     ${cc.pos.length?`<section class="card col-12">
       <div class="k">${icon('pie')} Composição por moeda</div>
-      <div class="mt">${donutChart(cc.pos.map((p,i)=>({label:p.x.simbolo,color:ESCALA_CINZA[i%ESCALA_CINZA.length],val:p.atual})),"em cripto")}</div>
+      <div class="mt">${donutChart(cc.pos.map((p,i)=>({label:p.x.simbolo,color:PALETA_AURORA[i%PALETA_AURORA.length],val:p.atual})),"em cripto")}</div>
     </section>`:''}
     <section class="card col-12 pad0">
       <div style="padding:18px 20px 0"><div class="k">${icon('rows')} Posições<span class="cnt">${cc.pos.length}</span></div></div>
@@ -2866,7 +2878,7 @@ function viewCripto(){
 function riscoRow(p,carregando){
   const x=p.x;
   return `<div class="pos-row">
-    <span class="avatar" style="background:color-mix(in srgb,var(--neg) 13%,#fff);color:color-mix(in srgb,var(--neg) 65%,#000)">${esc(x.ticker.slice(0,4))}</span>
+    <span class="avatar" style="background:color-mix(in srgb,var(--neg) 13%,var(--surface));color:color-mix(in srgb,var(--neg) 65%,var(--ink))">${esc(x.ticker.slice(0,4))}</span>
     <div>
       <div class="nome">${esc(x.ticker)} <span class="muted" style="font-weight:500">${esc(x.tipo)}</span></div>
       <div class="detalhe">
@@ -2913,7 +2925,7 @@ function viewRisco(){
     </div>
     ${rc.pos.length?`<section class="card col-12">
       <div class="k">${icon('pie')} Composição por ativo</div>
-      <div class="mt">${donutChart(rc.pos.map((p,i)=>({label:p.x.ticker,color:ESCALA_CINZA[i%ESCALA_CINZA.length],val:p.atual})),"em risco")}</div>
+      <div class="mt">${donutChart(rc.pos.map((p,i)=>({label:p.x.ticker,color:PALETA_AURORA[i%PALETA_AURORA.length],val:p.atual})),"em risco")}</div>
     </section>`:''}
     <section class="card col-12 pad0">
       <div style="padding:18px 20px 0"><div class="k">${icon('rows')} Posições<span class="cnt">${rc.pos.length}</span></div></div>
@@ -3052,7 +3064,7 @@ function reorderBtns(act,id,idx,total){
 /* linha de gerenciamento de uma categoria: reordenar, renomear, cor, essencial, excluir (exceto "Outros") */
 function categoriaManagerRow(cat,idx,total){
   const del= cat.nome!=="Outros" ? `<button data-del="categoria" data-id="${esc(cat.nome)}" aria-label="Remover categoria" title="Remover categoria" style="border:0;background:none;cursor:pointer;color:var(--faint);padding:2px;display:inline-flex;border-radius:6px">${icon('x',11)}</button>` : '';
-  return `<span class="pill" style="gap:7px;background:color-mix(in srgb,${cat.cor} 13%,#fff)">
+  return `<span class="pill" style="gap:7px;background:color-mix(in srgb,${cat.cor} 13%,var(--surface))">
     <input type="color" data-edit="cat-cor" data-id="${esc(cat.nome)}" value="${cat.cor}" style="width:16px;height:16px;padding:0;border:0;background:none;cursor:pointer">
     <input class="inline-edit" data-edit="cat-nome" data-id="${esc(cat.nome)}" value="${esc(cat.nome)}" style="width:${Math.max(60,cat.nome.length*7.2+10)}px;font-size:12px" ${cat.nome==="Outros"?'title="\\"Outros\\" não pode ser renomeada" disabled':''}>
     <label style="display:flex;align-items:center;gap:3px;font-size:11px;color:var(--dim);cursor:pointer" title="Conta como despesa essencial no cálculo da reserva ideal">
@@ -3094,7 +3106,7 @@ function histRows(){
     const cat=catExiste(l.categoria)?l.categoria:"Outros";
     const cor=ent?null:catCor(cat);
     out+=`<div class="ext-row">
-      <span class="icone" style="${ent?'background:var(--green-soft);color:var(--green)':`background:color-mix(in srgb,${cor} 14%,#fff);color:${cor}`}">${ent?icon('arrowDown',16):esc(cat.slice(0,2).toUpperCase())}</span>
+      <span class="icone" style="${ent?'background:var(--green-soft);color:var(--green)':`background:color-mix(in srgb,${cor} 14%,var(--surface));color:${cor}`}">${ent?icon('arrowDown',16):esc(cat.slice(0,2).toUpperCase())}</span>
       <div>
         <input class="desc inline-edit" ${ieAttrs('ln','lanc-descricao',l.id)} value="${esc(l.descricao||'')}" placeholder="${ent?'Entrada':esc(cat)}">
         <div class="sub2">
@@ -3133,7 +3145,7 @@ function bannerSugestaoSobra(sobra){
         <button class="btn tonal sm" data-goto="invest">${icon('arrowR',12)} Investimentos</button>
       </div>
       ${aloc.dest.length? `<div style="display:flex;gap:8px;flex-wrap:wrap;padding-left:50px;margin-top:12px">
-        ${aloc.dest.map(d=>`<span class="pill" style="background:color-mix(in srgb,${d.cor} 15%,#fff);color:color-mix(in srgb,${d.cor} 72%,#000)">${esc(d.label)} <b class="pv num">${brl(d.valor)}</b></span>`).join("")}
+        ${aloc.dest.map(d=>`<span class="pill" style="background:color-mix(in srgb,${d.cor} 15%,var(--surface));color:color-mix(in srgb,${d.cor} 72%,var(--ink))">${esc(d.label)} <b class="pv num">${brl(d.valor)}</b></span>`).join("")}
         ${aloc.livre>0.5?`<span class="pill">livre p/ você escolher <b class="pv num">${brl(aloc.livre)}</b></span>`:""}
       </div>` : ""}
     </div></section>`;
@@ -3209,7 +3221,7 @@ function cardOrcamento(c){
   return `<section class="card col-5">
     <div class="k">${icon('target')} Orçamento por categoria</div>
     <div class="mt">${catNomes().map(cat=>orcamentoRow(cat,c.porCat[cat])).join("")}</div>
-    ${ritmoOrcamento(ui.mes,c.porCat).map(av=>`<div class="fnote" style="color:#B25E09">⚠ No ritmo atual, <b style="color:inherit">${esc(av.cat)}</b> estoura o limite por volta do dia ${av.diaEstouro} (projeção: <span class="pv num">${brl(av.proj)}</span> no mês).</div>`).join("")}
+    ${ritmoOrcamento(ui.mes,c.porCat).map(av=>`<div class="fnote" style="color:var(--warn)">⚠ No ritmo atual, <b style="color:inherit">${esc(av.cat)}</b> estoura o limite por volta do dia ${av.diaEstouro} (projeção: <span class="pv num">${brl(av.proj)}</span> no mês).</div>`).join("")}
     <div class="hr"></div>
     <div class="k" style="font-size:13px">Categorias</div>
     <div class="mt" style="display:flex;flex-wrap:wrap;gap:8px">${state.categorias.map((c,i)=>categoriaManagerRow(c,i,state.categorias.length)).join("")}</div>
@@ -3285,7 +3297,7 @@ function simTaxas(){
 function produtosAprenda(){
   const t=simTaxas();
   return [
-    {nome:"Tesouro Selic", apelido:"LFT", cor:ESCALA_CINZA[0],
+    {nome:"Tesouro Selic", apelido:"LFT", cor:PALETA_AURORA[0],
      resumo:"Você empresta dinheiro ao governo federal e recebe de volta acompanhando a taxa Selic, dia a dia. É considerado o investimento de menor risco do Brasil.",
      tags:[["in","Tesouro Nacional"],["in","liquidez diária"],["warn","IR regressivo"]],
      rende:`≈ 100% da Selic (hoje ${fmtTaxa(t.selic)}% a.a.), rendendo todo dia útil.`,
@@ -3293,7 +3305,7 @@ function produtosAprenda(){
      imposto:"IR regressivo sobre o rendimento (22,5% → 15%) + IOF só nos primeiros 30 dias. Taxa de custódia da B3 de 0,20% a.a. (isenta até R$ 10 mil no Tesouro Selic).",
      ideal:"Reserva de emergência e dinheiro que pode ser necessário a qualquer momento.",
      atencao:"Bancos médios pagam mais em CDB — mas nenhum tem a segurança do Tesouro."},
-    {nome:"Tesouro Prefixado", apelido:"LTN", cor:ESCALA_CINZA[1],
+    {nome:"Tesouro Prefixado", apelido:"LTN", cor:PALETA_AURORA[1],
      resumo:"Título público com taxa fixa contratada na compra — você sabe no dia da aplicação exatamente quanto vai receber no vencimento.",
      tags:[["in","Tesouro Nacional"],["warn","oscila antes do vencimento"],["warn","IR regressivo"]],
      rende:`Taxa fixa travada na compra (títulos costumam pagar perto da Selic — hoje ${fmtTaxa(t.selic)}% a.a.).`,
@@ -3301,7 +3313,7 @@ function produtosAprenda(){
      imposto:"IR regressivo + custódia B3 0,20% a.a.",
      ideal:"Quando você acredita que os juros vão cair e quer travar a taxa alta de hoje; objetivos com data igual ao vencimento.",
      atencao:"Só há garantia de receber o combinado se levar até o vencimento."},
-    {nome:"Tesouro IPCA+", apelido:"NTN-B Principal", cor:ESCALA_CINZA[2],
+    {nome:"Tesouro IPCA+", apelido:"NTN-B Principal", cor:PALETA_AURORA[2],
      resumo:"Paga a inflação oficial (IPCA) mais uma taxa real fixa. É a única família que garante, por contrato, ganhar da inflação.",
      tags:[["in","Tesouro Nacional"],["in","protege da inflação"],["warn","volátil no meio do caminho"]],
      rende:`IPCA + juro real contratado (hoje ≈ IPCA ${fmtTaxa(t.ipca)}% + ~6% = ${fmtTaxa(TAXA_SUGERIDA["Tesouro IPCA+"])}% a.a.).`,
@@ -3309,7 +3321,7 @@ function produtosAprenda(){
      imposto:"IR regressivo + custódia B3 0,20% a.a.",
      ideal:"Objetivos longos: aposentadoria, faculdade, casa própria — o poder de compra fica protegido.",
      atencao:"Não se assuste com o sobe-e-desce no caminho; o contrato vale no vencimento."},
-    {nome:"CDB", apelido:"Certificado de Depósito Bancário", cor:ESCALA_CINZA[3],
+    {nome:"CDB", apelido:"Certificado de Depósito Bancário", cor:PALETA_AURORA[3],
      resumo:"Você empresta dinheiro a um banco e ele devolve com juros, geralmente um percentual do CDI. Quanto menor o banco, maior o percentual oferecido.",
      tags:[["in","FGC até R$ 250 mil"],["warn","IR regressivo"]],
      rende:`% do CDI (hoje CDI ≈ ${fmtTaxa(t.cdi)}% a.a.). Bancos grandes: ~90–100%; bancos médios: 100–120%.`,
@@ -3317,7 +3329,7 @@ function produtosAprenda(){
      imposto:"IR regressivo sobre o rendimento + IOF nos primeiros 30 dias.",
      ideal:"Reserva (se liquidez diária e ≥100% do CDI) e objetivos de médio prazo.",
      atencao:"Abaixo de 100% do CDI raramente vale. Em bancos menores, fique dentro do limite do FGC."},
-    {nome:"LCI e LCA", apelido:"Letras de Crédito", cor:ESCALA_CINZA[4],
+    {nome:"LCI e LCA", apelido:"Letras de Crédito", cor:PALETA_AURORA[4],
      resumo:"Letras de crédito imobiliário (LCI) e do agronegócio (LCA), emitidas por bancos. O grande atrativo: são isentas de imposto de renda para pessoa física.",
      tags:[["in","isenta de IR"],["in","FGC até R$ 250 mil"],["warn","carência p/ resgatar"]],
      rende:`% do CDI, líquido de verdade — LCI a 90% do CDI equivale a um CDB de ~106–109% do CDI, dependendo do prazo.`,
@@ -3325,7 +3337,7 @@ function produtosAprenda(){
      imposto:"Isentas de IR para pessoa física (regra vigente).",
      ideal:"Dinheiro que pode ficar parado 9–12 meses ou mais, com o melhor líquido da renda fixa bancária.",
      atencao:"Compare sempre pelo líquido, nunca pelo % do CDI de cara."},
-    {nome:"Poupança", apelido:"a caderneta", cor:ESCALA_CINZA[5],
+    {nome:"Poupança", apelido:"a caderneta", cor:PALETA_AURORA[5],
      resumo:"O investimento mais popular do país — e um dos que menos rendem. Regra atual: com Selic acima de 8,5% a.a., paga 0,5% ao mês + TR.",
      tags:[["in","isenta de IR"],["in","FGC"],["out","rende pouco"]],
      rende:`Hoje ≈ ${fmtTaxa(TAXA_SUGERIDA["Poupança"])}% a.a. (0,5%/mês + TR). Se a Selic cair para ≤ 8,5%, passa a render 70% da Selic.`,
@@ -3333,7 +3345,7 @@ function produtosAprenda(){
      imposto:"Isenta de IR e IOF.",
      ideal:"Praticamente nada hoje — Tesouro Selic e CDB 100% CDI rendem bem mais com risco parecido.",
      atencao:"Em vários anos, perdeu até da inflação. É o preço da comodidade."},
-    {nome:"Fundos DI / Renda Fixa", apelido:"fundos", cor:ESCALA_CINZA[6],
+    {nome:"Fundos DI / Renda Fixa", apelido:"fundos", cor:PALETA_AURORA[6],
      resumo:"Você compra cotas de um fundo que aplica em títulos públicos e papéis atrelados ao CDI. O gestor faz tudo; você paga uma taxa de administração.",
      tags:[["warn","taxa de administração"],["warn","come-cotas"],["in","patrimônio segregado"]],
      rende:`≈ CDI menos a taxa de administração (hoje CDI ${fmtTaxa(t.cdi)}% a.a.; fundos bons cobram ≤ 0,3%).`,
@@ -3396,12 +3408,12 @@ function viewAprenda(){
 
     ${cards}
 
-    <section class="card col-12" style="background:var(--warn-soft);border-color:#EADFC2">
+    <section class="card col-12" style="background:var(--warn-soft);border-color:var(--warn-soft)">
       <div class="k" style="color:var(--warn)">${icon('trend')} Cripto e investimentos de risco</div>
       <div class="sub mt" style="color:var(--label)">Tudo acima é <b>renda fixa</b>: você sabe (ou quase) a regra do jogo antes de entrar — taxa contratada ou atrelada a um índice, e proteção do Tesouro ou do FGC. A partir daqui é <b>renda variável</b>: o preço é definido pelo mercado, dia a dia, sem taxa combinada e sem nenhuma garantia — pode valorizar bem mais que a renda fixa, mas também pode perder valor, inclusive todo o valor investido. Por isso ficam na aba <b>Renda variável</b> desta carteira (alternando entre <b>Cripto</b> e <b>Ações &amp; FIIs</b>), fora do "Patrimônio investido" da renda fixa.</div>
     </section>
     ${produtosRisco().map(p=>`
-    <section class="card col-6" style="border-color:#EADFC2">
+    <section class="card col-6" style="border-color:var(--warn-soft)">
       <div class="k"><span style="width:8px;height:8px;border-radius:50%;background:${p.cor};flex:none"></span>${p.nome}<span class="cnt">${p.apelido}</span></div>
       <div class="sub mt">${p.resumo}</div>
       <div class="mt" style="display:flex;gap:6px;flex-wrap:wrap">${p.tags.map(([k,txt])=>`<span class="badge ${k}">${txt}</span>`).join("")}</div>
@@ -3455,7 +3467,7 @@ function viewAprenda(){
 
 /* ===================== SIMULADOR ===================== */
 const SIM_TIPOS=["Tesouro Selic","Tesouro Prefixado","Tesouro IPCA+","CDB","LCI/LCA","Poupança","Fundos DI/RF"];
-const SIM_COR={"Tesouro Selic":ESCALA_CINZA[0],"Tesouro Prefixado":ESCALA_CINZA[1],"Tesouro IPCA+":ESCALA_CINZA[2],"CDB":ESCALA_CINZA[3],"LCI/LCA":ESCALA_CINZA[4],"Poupança":ESCALA_CINZA[5],"Fundos DI/RF":ESCALA_CINZA[6]};
+const SIM_COR={"Tesouro Selic":PALETA_AURORA[0],"Tesouro Prefixado":PALETA_AURORA[1],"Tesouro IPCA+":PALETA_AURORA[2],"CDB":PALETA_AURORA[3],"LCI/LCA":PALETA_AURORA[4],"Poupança":PALETA_AURORA[5],"Fundos DI/RF":PALETA_AURORA[6]};
 function simMeses(){ const s=ui.sim; return Math.min(600, Math.max(1, s.prazo*(s.unidade==="anos"?12:1))); }
 /* taxa anual efetiva + isenção de IR do tipo simulado */
 function simTaxaTipo(tipo){
@@ -3499,7 +3511,7 @@ function simChart(serie){
   const lv=serie.map((p,i)=>`${i?'L':'M'}${X(p.m).toFixed(1)},${Y(p.valor).toFixed(1)}`).join(" ");
   const la=serie.map((p,i)=>`${i?'L':'M'}${X(p.m).toFixed(1)},${Y(p.aplicado).toFixed(1)}`).join(" ");
   const area=`${lv} L${X(n).toFixed(1)},${Y(0).toFixed(1)} L${X(0).toFixed(1)},${Y(0).toFixed(1)} Z`;
-  const grid=[0,vMax/2,vMax].map(v=>`<line x1="${L}" y1="${Y(v).toFixed(1)}" x2="${W-Rp}" y2="${Y(v).toFixed(1)}" stroke="#F2F4F7" stroke-width="1"/><text x="${L-7}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="var(--faint)">${brlK(v)}</text>`).join("");
+  const grid=[0,vMax/2,vMax].map(v=>`<line x1="${L}" y1="${Y(v).toFixed(1)}" x2="${W-Rp}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L-7}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="var(--faint)">${brlK(v)}</text>`).join("");
   return `<div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
     <defs><linearGradient id="gsim" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="var(--accent)" stop-opacity=".16"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
@@ -3600,7 +3612,7 @@ function viewSimula(){
             ${c.carencia?`<span class="badge warn">carência mínima — prazo provavelmente curto demais</span>`:""}
             ${c.isento?`<span class="badge in" style="padding:1px 8px">sem IR</span>`:""}</span>
           <span style="text-align:right"><b class="num pv">${brl(c.liquido)}</b> <span class="muted" style="font-size:11.5px">+${c.aplicado>0?fmtTaxa(c.rendLiquido/c.aplicado*100):0}%</span></span>
-          <span class="li-bar"><i style="width:${Math.max(3,c.liquido/maxLiq*100).toFixed(1)}%;background:linear-gradient(90deg,color-mix(in srgb,${SIM_COR[c.tipo]} 55%,#fff),${SIM_COR[c.tipo]})"></i></span>
+          <span class="li-bar"><i style="width:${Math.max(3,c.liquido/maxLiq*100).toFixed(1)}%;background:linear-gradient(90deg,color-mix(in srgb,${SIM_COR[c.tipo]} 55%,var(--surface)),${SIM_COR[c.tipo]})"></i></span>
         </div>`).join("")}
       </div>
       <div class="fnote">Hipóteses: taxas constantes no período inteiro, aportes no fim de cada mês, IR calculado aporte a aporte pela tabela regressiva, sem IOF (prazo ≥ 1 mês). Fundos: come-cotas aproximado pela tabela; taxa de adm descontada da rentabilidade. Tesouro: não inclui a custódia B3 (0,20% a.a.; Selic isenta até R$ 10 mil). Prefixado e IPCA+ valem no vencimento (antes disso oscilam). Simulação educativa — não é promessa de rentabilidade.</div>
@@ -4044,9 +4056,13 @@ if(!NATIVO && "serviceWorker" in navigator && location.protocol.startsWith("http
           if(novo.state==="installed" && navigator.serviceWorker.controller) avisarAtualizacaoDisponivel(novo);
         });
       });
+      /* Só recarrega quando um SW NOVO substitui um antigo (o usuário clicou "Atualizar").
+         Na 1ª visita não há controller e o clients.claim() do activate dispara controllerchange
+         sozinho — recarregar ali fazia a página piscar/reiniciar sem motivo logo na abertura. */
+      const tinhaControllerAntes = !!navigator.serviceWorker.controller;
       let recarregando=false;
       navigator.serviceWorker.addEventListener("controllerchange", ()=>{
-        if(recarregando) return;
+        if(!tinhaControllerAntes || recarregando) return;
         recarregando=true;
         location.reload();
       });

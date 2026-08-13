@@ -52,7 +52,7 @@ async function fetchJSON(url, {timeout=8000, tentativas=2}={}){
 
 /* ---------- taxas ao vivo (Banco Central — API SGS, dados públicos) ----------
    Só ajusta a SUGESTÃO para novos ativos; taxas de ativos já cadastrados nunca mudam sozinhas. */
-const TAXAS_CACHE_KEY="carteira_taxas_bcb";
+const TAXAS_CACHE_KEY="carteira_aurora_taxas_bcb";
 let taxasBCB={ts:null, selic:null, cdi:null, ipca12:null, erro:false};
 function aplicarTaxas(t){
   if(t.selic!=null){
@@ -159,7 +159,7 @@ async function atualizarCotacoesRisco(manual){
    Ações/FIIs: lista curada de tickers líquidos da B3 via brapi.dev — mesmo motivo da lista de cripto
    do cadastro (a B3 tem milhares de tickers, não dá pra enumerar); aqui é só vitrine, sem afetar o
    portfólio do usuário nem as próprias posições dele. */
-const MERCADO_CACHE_KEY="carteira_mercado_cache";
+const MERCADO_CACHE_KEY="carteira_aurora_mercado_cache";
 const MERCADO_TICKERS=["PETR4","VALE3","ITUB4","BBDC4","ABEV3","WEGE3","B3SA3","BOVA11","MGLU3","HGLG11"];
 let mercado={ts:null, cripto:[], acoes:[], erro:false, carregando:false};
 function carregarMercadoCache(){
@@ -225,11 +225,16 @@ function criptoCalc(){ return agregarMercado(state.criptos); }
 function riscoCalc(){ return agregarMercado(state.riscos); }
 const SIGLA = {"Tesouro Selic":"TS","Tesouro IPCA+":"IP+","CDB":"CDB","LCI/LCA":"LCI","Poupança":"POU","Fundos DI/RF":"FDI"};
 /* paleta monocromática — cada "cor" é um tom de cinza/preto (nada de arco-íris), na linha do redesign minimalista */
-const ESCALA_CINZA=["#3A3A40","#57575F","#74747C","#919198","#AEAEB4","#242429","#63636B","#A3A3AB"];
-const TIPO_COR={"Tesouro Selic":ESCALA_CINZA[0],"Tesouro IPCA+":ESCALA_CINZA[1],"CDB":ESCALA_CINZA[2],"LCI/LCA":ESCALA_CINZA[3],"Poupança":ESCALA_CINZA[4],"Fundos DI/RF":ESCALA_CINZA[5]};
+/* Paleta categórica do Aurora (objetivos, tipos de ativo, categorias de gasto).
+   A versão anterior era uma escala de cinza: no tema escuro os tons baixos (#242429) sumiam
+   contra a superfície (#1B1530). Estas cores são de luminância média e saturadas, então mantêm
+   contraste tanto sobre branco quanto sobre o grafite-violeta do modo escuro.
+   A 1ª é o acento da marca — o gráfico "abre" na cor da identidade. */
+const PALETA_AURORA=["#7C4DFF","#00B8D9","#F5A524","#12A150","#F31260","#B15CFF","#0072F5","#C4841D"];
+const TIPO_COR={"Tesouro Selic":PALETA_AURORA[0],"Tesouro IPCA+":PALETA_AURORA[1],"CDB":PALETA_AURORA[2],"LCI/LCA":PALETA_AURORA[3],"Poupança":PALETA_AURORA[4],"Fundos DI/RF":PALETA_AURORA[5]};
 /* ---------- categorias de despesa: totalmente editáveis pelo usuário (nome/cor/essencial) ----------
    "Outros" é a categoria de fallback e não pode ser renomeada nem removida. */
-const CAT_PALETA=ESCALA_CINZA;
+const CAT_PALETA=PALETA_AURORA;
 function catNomes(){ return state.categorias.map(c=>c.nome); }
 function catCor(nome){ const c=state.categorias.find(c=>c.nome===nome); return c?c.cor:"#8a90a0"; }
 function catEssencial(nome){ const c=state.categorias.find(c=>c.nome===nome); return c?!!c.essencial:false; }

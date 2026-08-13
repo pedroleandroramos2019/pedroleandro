@@ -39,8 +39,5 @@
       "createDesktopShortcut": true,
       "shortcutName": "Carteira Aurora"
     }
-  },
-  "dependencies": {
-    "electron-updater": "^6.8.9"
   }
 }

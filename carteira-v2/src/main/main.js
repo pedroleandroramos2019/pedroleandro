@@ -5,7 +5,6 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require("electron")
 const path = require("path");
 const os = require("os");
 const { Storage } = require("./storage");
-const { autoUpdater } = require("electron-updater");
 
 // sem menu nativo: autoHideMenuBar só esconde visualmente, mas Alt ainda revelava
 // Reload/Toggle DevTools do menu padrão do Electron — ruído desnecessário num app fechado
@@ -77,20 +76,12 @@ ipcMain.handle("state:save", (e, raw) => storage.save(raw));
 ipcMain.handle("state:clear", () => storage.clear());
 ipcMain.handle("state:backup-now", () => storage.backupNow());
 
-/* ---- auto-update: busca releases públicas no GitHub, baixa em segundo plano e só troca
-   quando o usuário confirmar (nunca reinicia sozinho no meio do uso) ----
-   Só roda em build empacotado — em dev/--smoke não há app-update.yml e a checagem falharia à toa. */
-ipcMain.on("update:instalar", () => autoUpdater.quitAndInstall());
-function configurarAutoUpdate() {
-  if (!app.isPackaged || SMOKE) return;
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on("update-downloaded", info => {
-    if (win && !win.isDestroyed()) win.webContents.send("update:pronto", info.version);
-  });
-  autoUpdater.on("error", err => console.error("[update] falhou:", err.message)); // rede indisponível não pode travar o app
-  autoUpdater.checkForUpdates().catch(() => {});
-}
+/* ---- auto-update: DESLIGADO nesta versão ----
+   O Aurora não publica releases em lugar nenhum (não há bloco "publish" no package.json), então
+   o electron-updater não teria de onde buscar: em build empacotado ele falharia por falta do
+   app-update.yml e registraria erro a cada abertura, sem nunca entregar atualização.
+   Para ligar: adicione "publish" ao package.json, reinstale `electron-updater` e restaure a
+   chamada de autoUpdater aqui (o preload e o renderer já têm os ganchos prontos e ficam inertes). */
 
 // instância única: reabrir o app só foca a janela existente (evita duas janelas gravando o mesmo arquivo).
 // O gate precisa vir ANTES do whenReady — sem ele, a 2ª instância abriria uma janela por um instante antes do quit.
@@ -105,7 +96,6 @@ if (!instanciaUnica) {
   app.whenReady().then(() => {
     storage = new Storage(app.getPath("userData"));
     criarJanela();
-    configurarAutoUpdate();
 
     if (SMOKE) rodarSmoke();
 
