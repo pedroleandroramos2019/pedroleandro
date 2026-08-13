@@ -21,6 +21,7 @@
   "build": {
     "appId": "br.com.pedro.carteira.aurora",
     "productName": "Carteira Aurora",
+    "publish": null,
     "directories": {
       "output": "dist"
     },

@@ -81,6 +81,12 @@ O app **não é assinado digitalmente**. Na primeira execução o Windows SmartS
 mostra "O Windows protegeu o computador"; é preciso clicar em **Mais informações →
 Executar assim mesmo**.
 
+O `"publish": null` no `build` do package.json é obrigatório e não é decorativo: sem
+ele o electron-builder tenta gerar o `latest.yml` de auto-update no fim do build e
+morre com `Cannot read properties of null (reading 'provider')` — **depois** de já ter
+escrito o instalador, o que faz o `npm run build` sair com erro mesmo tendo produzido
+um `.exe` válido.
+
 ## Testes
 
 ```bash
